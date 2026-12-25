@@ -2,5 +2,6 @@
 
 The original guide is preserved in [docs/archive/lite72-v1/README.md](docs/archive/lite72-v1/README.md).
 
-For new runs, use the current [Lite-72 agent prompt](LITE72_AGENT_PROMPT.md).
-Do not mix the archived v1 selection with current v2 submissions.
+Use the [v2.1 reference and data workflow](docs/lite72-frozen-first-v2.1.md)
+for frozen-first v2.1 or the [agent prompt](LITE72_AGENT_PROMPT.md) for
+historical-data v2. Do not mix task selections or data policies across versions.

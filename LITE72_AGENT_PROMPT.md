@@ -1,5 +1,9 @@
 # Lite-72: generate, execute and submit
 
+This prompt and the submission checker are for **historical-data v2**.
+For [frozen-first v2.1](docs/lite72-frozen-first-v2.1.md), follow its separate
+manifest and reference/data workflow; do not submit under the historical track.
+
 Copy the prompt below into your **operator agent**, fill the configuration, and
 send the resulting archive to the maintainer. **Do not run judges.**
 

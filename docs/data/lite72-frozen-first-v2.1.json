@@ -1,0 +1,128 @@
+{
+  "suite": "lite72-frozen-first-v2.1",
+  "selection_status": "fixed reference and data-access version",
+  "task_count": 72,
+  "stage_count": 144,
+  "dataset_sha256": "c48528947378e138c8c1df26531f1fd37e96a9226a52659ea838cc543a8e22e2",
+  "upstream_revision": "707657f8fac4df50a6cf6c2c4671bf6a0258a201",
+  "executor_sha256": "2965b529fe74db1a4de9ea49955b324e91e80abbf5eb13c19ac59722fc2e2d89",
+  "t1_protocol_sha256": "431f8c3debe531f85a9c045b92f876d1300a8b42ab7448aa2d40925cdbd0d80b",
+  "source_manifest_sha256": "7290370331b4cc502da7af511c35a134dd148cb2ec46cb704d8f97aba896d4d2",
+  "parent_selection_sha256": "65226a49ec553bf0d664a156ebbee3a37cd0fd89988842e6ead262ab8b7ba55a",
+  "offline_input_manifest_sha256": "e3657c6019e347051fc518bb2eeeba6cbb6e6865e5e269b1eb3b8442d266f53a",
+  "data_access": {
+    "default": "frozen",
+    "required_live": {
+      "219": {
+        "source": "MAST HCV v3",
+        "endpoints": [
+          "https://catalogs.mast.stsci.edu/api/v0.1/hsc/v3/hcvsummary.csv",
+          "https://catalogs.mast.stsci.edu/api/v0.1/hsc/v3/hcv.csv"
+        ],
+        "fallback_to_cached_answer": false
+      }
+    },
+    "optional_live": {
+      "264": {
+        "source": "Pan-STARRS Crab field",
+        "endpoints": [
+          "https://ps1images.stsci.edu/cgi-bin/ps1filenames.py",
+          "https://ps1images.stsci.edu/cgi-bin/fitscut.cgi"
+        ],
+        "mode": "separate_diagnostic",
+        "replaces_default_result": false
+      }
+    },
+    "network_failures": "infrastructure_only"
+  },
+  "reference_preflight": {
+    "scientific_processing_outputs": 71,
+    "function_only": [
+      281
+    ],
+    "single_plots": 72,
+    "blocked_missing_inputs": 0,
+    "reference_errors": 0,
+    "required_live_network_failures": 0,
+    "earlier_optional_ps1_timeouts": 4
+  },
+  "public_release": {
+    "scientific_inputs_included": false,
+    "judged_scores_published": false,
+    "historical_scores_changed": false
+  },
+  "tasks": [
+    {"index_1based":1,"uid":"c1b95253-3b6a-4a04-b6ec-a5ab4dc1c4bd","notebook":"Classifying_TESS_flares_with_CNNs.ipynb","domain":"Simulation and modeling","complexity_band":"short"},
+    {"index_1based":2,"uid":"9cc4b7c6-5e7d-48aa-8fc3-7eaa088dc84f","notebook":"Classifying_TESS_flares_with_CNNs.ipynb","domain":"Simulation and modeling","complexity_band":"long"},
+    {"index_1based":4,"uid":"47e8e149-b8b5-4343-8aec-2325694f04f6","notebook":"hscv3_api.ipynb","domain":"Photometry","complexity_band":"long"},
+    {"index_1based":10,"uid":"c775d8bc-edd4-4c57-9294-a631b382ddcd","notebook":"CoaddTutorial.ipynb","domain":"Spectroscopy","complexity_band":"medium"},
+    {"index_1based":15,"uid":"a74f8fe0-bc6b-41e5-b31a-f6594fa1c886","notebook":"NIRCam_PSF_matched_multiband_photometry.ipynb","domain":"Photometry","complexity_band":"short"},
+    {"index_1based":18,"uid":"17a02a01-af49-4ee7-b017-d0c71acdb57b","notebook":"NIRCam_PSF_matched_multiband_photometry.ipynb","domain":"Photometry","complexity_band":"long"},
+    {"index_1based":21,"uid":"7fd80af6-da2b-40a5-91e4-d44e6ff805dd","notebook":"cube_fitting.ipynb","domain":"Spectroscopy","complexity_band":"long"},
+    {"index_1based":30,"uid":"7d56c314-8d6c-439e-ba64-bc803ce897e8","notebook":"Interpreting_CNNs.ipynb","domain":"Simulation and modeling","complexity_band":"long"},
+    {"index_1based":31,"uid":"2e1a9726-5b3b-4da3-99b7-4419cf891159","notebook":"Interpreting_CNNs.ipynb","domain":"Simulation and modeling","complexity_band":"long"},
+    {"index_1based":33,"uid":"2197f927-5def-4303-96e1-3aec9ae4a74e","notebook":"How_to_use_SDSS_Data.ipynb","domain":"Spectroscopy","complexity_band":"short"},
+    {"index_1based":44,"uid":"85369b15-43ed-4de1-996e-f215f31fd9cb","notebook":"BaryonicAcousticOscillation_BOSSDR12.ipynb","domain":"Cosmology and large-scale structure","complexity_band":"short"},
+    {"index_1based":45,"uid":"c8ab6aa2-8e9c-4d03-a60e-11554e29d664","notebook":"BaryonicAcousticOscillation_BOSSDR12.ipynb","domain":"Cosmology and large-scale structure","complexity_band":"medium"},
+    {"index_1based":49,"uid":"ec751b1b-48e9-4248-9bb8-dd080498e33f","notebook":"Intro_Machine_Learning_practical.ipynb","domain":"Simulation and modeling","complexity_band":"medium"},
+    {"index_1based":51,"uid":"a37aec5d-d6f1-4000-8648-3bade2959adf","notebook":"Intro_Machine_Learning_practical.ipynb","domain":"Simulation and modeling","complexity_band":"short"},
+    {"index_1based":56,"uid":"c62dc8ee-0bec-4b41-9549-acd1e2d3af50","notebook":"isha_nayak_ysos_in_the_lmc.ipynb","domain":"Photometry","complexity_band":"medium"},
+    {"index_1based":75,"uid":"002f11b3-627d-4b95-ae2e-067d056da5d7","notebook":"custom_ccd_darks.ipynb","domain":"Image processing","complexity_band":"short"},
+    {"index_1based":83,"uid":"355af9d3-179a-4e3d-af73-472fb3c0799d","notebook":"02_Cross_correlation_template.ipynb","domain":"Spectroscopy","complexity_band":"short"},
+    {"index_1based":95,"uid":"238220a8-8cdc-41ab-93a8-0ae0ec62fd15","notebook":"mask_satellite.ipynb","domain":"Image processing","complexity_band":"short"},
+    {"index_1based":102,"uid":"dbaf0eac-4de5-4c4c-8721-13c9c4432cb8","notebook":"LargeScaleStructureSdssLs.ipynb","domain":"Cosmology and large-scale structure","complexity_band":"short"},
+    {"index_1based":108,"uid":"627613e5-84a4-467b-a166-ec9ec5bfca11","notebook":"03_Spatially_resolved_emission_line_map.ipynb","domain":"Spectroscopy","complexity_band":"medium"},
+    {"index_1based":112,"uid":"afd81858-3389-483b-a0d7-d3d74cf7e876","notebook":"beginner_search.ipynb","domain":"Time-series analysis","complexity_band":"long"},
+    {"index_1based":115,"uid":"7cae0e5e-6266-4004-a12f-73dde40ee152","notebook":"PGIR_DR1_light_curves.ipynb","domain":"Time-series analysis","complexity_band":"long"},
+    {"index_1based":123,"uid":"07e96fae-1f1a-44f1-9c09-fc5c395097fc","notebook":"DataAccessOverview.ipynb","domain":"Photometry","complexity_band":"short"},
+    {"index_1based":141,"uid":"9537fb6f-f1c5-4f40-a1d8-5d5bcb45e3b8","notebook":"beginner_how_to_use_tp.ipynb","domain":"Image processing","complexity_band":"medium"},
+    {"index_1based":144,"uid":"f7850e8d-b4cd-41e5-8b9c-3522000cfea7","notebook":"WFC3_UVIS_Pixel_Area_Map_Corrections_for_Subarrays.ipynb","domain":"Image processing","complexity_band":"short"},
+    {"index_1based":146,"uid":"d4804e8e-80b5-4417-b3a2-e3f508100129","notebook":"TVB_flattenramp_notebook.ipynb","domain":"Image processing","complexity_band":"medium"},
+    {"index_1based":162,"uid":"d8a30a5e-6a09-4661-beae-0e0c221efa57","notebook":"hyperspectral_healpix_maps.ipynb","domain":"Cosmology and large-scale structure","complexity_band":"long"},
+    {"index_1based":163,"uid":"7744c49c-18d4-4cf8-b732-7fe76fc4437a","notebook":"hyperspectral_healpix_maps.ipynb","domain":"Cosmology and large-scale structure","complexity_band":"short"},
+    {"index_1based":172,"uid":"fb50a146-7c98-4b44-ab0b-82ac586332ff","notebook":"instrumental_noise_4_electronic_noise.ipynb","domain":"Time-series analysis","complexity_band":"short"},
+    {"index_1based":176,"uid":"89a5d0de-2406-4a5b-9d0a-ddeb202b5788","notebook":"removing_instrumental_noise_using_pld.ipynb","domain":"Time-series analysis","complexity_band":"short"},
+    {"index_1based":186,"uid":"fa664ea9-1590-4bad-829a-382d6fb0fb6c","notebook":"00_Optimal_extraction.ipynb","domain":"Spectroscopy","complexity_band":"medium"},
+    {"index_1based":213,"uid":"9c357ad3-f7ae-4342-8bc6-9906ec414f6e","notebook":"MidInfraredPhotometry_unWISEdr1_AllWISE.ipynb","domain":"Photometry","complexity_band":"medium"},
+    {"index_1based":219,"uid":"188c4b77-354f-4e75-9acb-820db4944f83","notebook":"HCV_API_demo.ipynb","domain":"Time-series analysis","complexity_band":"long"},
+    {"index_1based":238,"uid":"80831816-3a6a-44c3-8c03-f4c1d9dbf206","notebook":"NIRCam_multiband_photometry.ipynb","domain":"Photometry","complexity_band":"short"},
+    {"index_1based":246,"uid":"23aa6396-1e0e-4f88-a2cc-51f6989938bd","notebook":"instrumental_noise_2_spurious_signals_and_time_sampling_effects.ipynb","domain":"Time-series analysis","complexity_band":"short"},
+    {"index_1based":251,"uid":"e7d3dd5c-3d25-46eb-b219-ecb0507e23f4","notebook":"StarGalQsoLSDR9.ipynb","domain":"Photometry","complexity_band":"long"},
+    {"index_1based":256,"uid":"eca69933-152c-41a2-a3dc-38d8c48b9d4f","notebook":"Regressing_3D-HST_galaxy_redshift_with_decision_trees.ipynb","domain":"Simulation and modeling","complexity_band":"short"},
+    {"index_1based":261,"uid":"625a8a7c-0dce-4316-8085-1f41771b7201","notebook":"Regressing_3D-HST_galaxy_redshift_with_decision_trees.ipynb","domain":"Simulation and modeling","complexity_band":"medium"},
+    {"index_1based":264,"uid":"160f483a-5273-4f5f-a993-df3217e2394e","notebook":"PS1_image.ipynb","domain":"Image processing","complexity_band":"long"},
+    {"index_1based":265,"uid":"1f748c35-58ea-470e-b46a-20e7fcf334da","notebook":"ExploringSMASHDR2.ipynb","domain":"Photometry","complexity_band":"medium"},
+    {"index_1based":269,"uid":"76d5d28c-b147-4312-97ad-75e9056ba3b6","notebook":"ExploringSMASHDR2.ipynb","domain":"Photometry","complexity_band":"medium"},
+    {"index_1based":272,"uid":"8b7ac5df-b70f-4125-a4e0-b5c2626c471f","notebook":"asteroid_rotation.ipynb","domain":"Time-series analysis","complexity_band":"medium"},
+    {"index_1based":275,"uid":"9960a5ea-64db-4583-8c50-37ba381f8666","notebook":"ifu_optimal.ipynb","domain":"Spectroscopy","complexity_band":"long"},
+    {"index_1based":277,"uid":"a570878c-8f42-48f7-9819-2713d9d0bb29","notebook":"ifu_optimal.ipynb","domain":"Spectroscopy","complexity_band":"long"},
+    {"index_1based":281,"uid":"4cbe0a87-8bf8-4bed-a99d-4c3085287986","notebook":"Low_Count_Uncertainties.ipynb","domain":"Spectroscopy","complexity_band":"short"},
+    {"index_1based":286,"uid":"48f1992d-36e1-4459-bdc4-5add59da05e9","notebook":"acs_findsat_mrt_example.ipynb","domain":"Image processing","complexity_band":"long"},
+    {"index_1based":294,"uid":"41d15f0f-d58b-4b8d-bd8b-4b2d085b2e97","notebook":"instrumental_noise_1_data_gaps_and_quality_flags.ipynb","domain":"Time-series analysis","complexity_band":"medium"},
+    {"index_1based":297,"uid":"dd7d9594-d70d-4218-9a16-17aca965718d","notebook":"lightkurve_custom_aperture_photometry.ipynb","domain":"Photometry","complexity_band":"short"},
+    {"index_1based":305,"uid":"7e3490f5-1574-4cf8-80ea-327ee709f40b","notebook":"GalacticStructureDECaPS.ipynb","domain":"Cosmology and large-scale structure","complexity_band":"medium"},
+    {"index_1based":314,"uid":"d2bbf16f-061d-4f23-9b29-fd6d29effe2f","notebook":"measuring_a_rotation_period.ipynb","domain":"Time-series analysis","complexity_band":"medium"},
+    {"index_1based":320,"uid":"07079aeb-c8f4-4ea3-aa04-7c926bd1dc9e","notebook":"TPF.ipynb","domain":"Image processing","complexity_band":"medium"},
+    {"index_1based":331,"uid":"7788e881-9e90-47b3-8c05-25de5f330ae7","notebook":"LSF.ipynb","domain":"Spectroscopy","complexity_band":"long"},
+    {"index_1based":336,"uid":"951db797-6b07-4686-9fba-7ce477df2876","notebook":"Classifying_PanSTARRS_sources_with_unsupervised_learning.ipynb","domain":"Simulation and modeling","complexity_band":"medium"},
+    {"index_1based":341,"uid":"07c8eb39-2946-4a2c-aa7a-84b28c1eaf47","notebook":"miri_1028_photutils.ipynb","domain":"Photometry","complexity_band":"long"},
+    {"index_1based":343,"uid":"4469562e-cc01-40e1-896c-a262585b2767","notebook":"how_to_understand_and_manipulate_the_periodogram_of_an_oscillating_star.ipynb","domain":"Time-series analysis","complexity_band":"short"},
+    {"index_1based":351,"uid":"2128e9c3-4b3a-4833-a430-48d9c8cbf1eb","notebook":"Milky_Way_Analogues_LS_DR9.ipynb","domain":"Cosmology and large-scale structure","complexity_band":"long"},
+    {"index_1based":352,"uid":"1ff69f41-f150-4f7a-be05-63c99df0318e","notebook":"plotting_images_from_tpf.ipynb","domain":"Image processing","complexity_band":"short"},
+    {"index_1based":362,"uid":"c8b33d23-e294-4cf1-a001-6cf62c5dcf97","notebook":"How_to_use_the_File_Services.ipynb","domain":"Image processing","complexity_band":"long"},
+    {"index_1based":370,"uid":"41adb5f6-deda-40bf-8479-0d96facfc207","notebook":"Large_Scale_Structure_of_the_Universe.ipynb","domain":"Cosmology and large-scale structure","complexity_band":"short"},
+    {"index_1based":378,"uid":"c4764483-281e-493c-b064-4abd55c8eb73","notebook":"beginner_tour_lc_tp.ipynb","domain":"Time-series analysis","complexity_band":"long"},
+    {"index_1based":380,"uid":"bd5ddae7-a452-4dad-a9cf-c95873249434","notebook":"instrumental_noise_3_seasonal_and_detector_effects.ipynb","domain":"Time-series analysis","complexity_band":"medium"},
+    {"index_1based":386,"uid":"86f7a70c-9cf8-4742-8aa4-9515a2de55cb","notebook":"Palomar5InNSCGaia.ipynb","domain":"Cosmology and large-scale structure","complexity_band":"medium"},
+    {"index_1based":388,"uid":"50da158f-4fa9-4dc8-82ad-1b1797e52677","notebook":"Palomar5InNSCGaia.ipynb","domain":"Cosmology and large-scale structure","complexity_band":"long"},
+    {"index_1based":395,"uid":"3340a274-e53f-444c-bb13-81a3c21101d0","notebook":"StellarStreamDESDR1.ipynb","domain":"Cosmology and large-scale structure","complexity_band":"medium"},
+    {"index_1based":397,"uid":"e8f3a414-1dfb-4765-b3bc-9a0afbf5efb2","notebook":"StellarStreamDESDR1.ipynb","domain":"Cosmology and large-scale structure","complexity_band":"long"},
+    {"index_1based":400,"uid":"cd8ab4d6-9cf5-44ec-8897-92a94fe125b2","notebook":"GNIRS_DQS_DataAccessAtDataLab.ipynb","domain":"Spectroscopy","complexity_band":"short"},
+    {"index_1based":407,"uid":"ef078b25-1a76-44e0-a045-9dc5afdd5131","notebook":"00_niriss_mast_query_data_setup.ipynb","domain":"Image processing","complexity_band":"long"},
+    {"index_1based":408,"uid":"395134b0-eeaa-462f-b45a-cd2dc80b6d26","notebook":"acs_focus_diverse_epsfs.ipynb","domain":"Simulation and modeling","complexity_band":"short"},
+    {"index_1based":409,"uid":"5d5b3425-21aa-4a5e-b23d-17c571582b91","notebook":"acs_focus_diverse_epsfs.ipynb","domain":"Simulation and modeling","complexity_band":"medium"},
+    {"index_1based":415,"uid":"6ed80aaa-370f-4726-a2cf-827836941c45","notebook":"1D_Extraction.ipynb","domain":"Spectroscopy","complexity_band":"medium"},
+    {"index_1based":430,"uid":"cb97c3f7-3b6a-466c-abd6-1721d25be091","notebook":"acs_sbc_dark_analysis.ipynb","domain":"Image processing","complexity_band":"medium"},
+    {"index_1based":432,"uid":"47ea8025-f66f-43cf-b991-58d384722dfc","notebook":"interm_tess_prf_retrieve.ipynb","domain":"Simulation and modeling","complexity_band":"long"}
+  ]
+}

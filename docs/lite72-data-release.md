@@ -5,6 +5,9 @@ title: Lite-72 data
 
 # Get the Lite-72 data
 
+This download is for **historical-data v2**, not the
+[frozen-first v2.1](lite72-frozen-first-v2.1.md) input snapshot.
+
 The **~9.9 GB download** supports all **72 workflows / 144 tasks** across
 61 astronomy notebooks. It includes notebook data and shared calibration files;
 you will still need a scientific Python environment.

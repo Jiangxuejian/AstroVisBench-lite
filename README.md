@@ -4,7 +4,7 @@
 
 - How well can AI analyse astronomical data and make scientifically correct plots?
 - **Lite-72** tests 72 workflows: 72 analysis tasks and 72 visualization tasks, selected from the full 432-workflow benchmark.
-- [See the results](docs/index.md), [get the data (~9.9 GB)](docs/lite72-data-release.md), or [ask your agent to run the benchmark](LITE72_AGENT_PROMPT.md).
+- [Lite-72 v2.1 workflow](docs/lite72-frozen-first-v2.1.md) · [Historical results](docs/index.md) · [Historical v2 data (~9.9 GB)](docs/lite72-data-release.md)
 
 This fork adds independent evaluations and a lower-cost subset to
 [AstroVisBench](https://github.com/NSF-Simons-CosmicAI-Institute/AstroVisBench).
@@ -33,7 +33,16 @@ models without tools are different experiments; the display is not a controlled
 ranking across tracks. Qwen's recovery run includes extra attempts.
 See the [full table, metric definitions and limitations](docs/index.md).
 
-## Run Lite-72
+## Lite-72 frozen-first v2.1
+
+[Manifest](docs/data/lite72-frozen-first-v2.1.json) · [Operator guide](docs/lite72-frozen-first-v2.1.md)
+
+**Task 219 is the only required online task** (MAST HCV v3). Task 264 stays
+frozen by default; its live Pan-STARRS check is an optional diagnostic.
+Report network failures separately from model errors. No v2.1 data
+archives or new scores are included; T1 limits and historical scores are unchanged.
+
+## Run historical-data Lite-72 v2
 
 1. [Download and prepare the data](docs/lite72-data-release.md).
 2. Give your coordinating agent the [benchmark prompt](LITE72_AGENT_PROMPT.md). New runs default to [T1](docs/T1_PROTOCOL.md): bounded tool use with up to three candidate checks per stage.
@@ -51,9 +60,9 @@ Lite-72 spans spectroscopy, photometry, imaging, time series, cosmology and
 simulation/modeling, using provisional notebook-family labels. It is a fixed
 sample, not a replacement for the full benchmark.
 
-Some tasks still need online services. Keep reference solutions hidden from
-the evaluated model. The shared data include a declared compact NIRISS variant;
-record the input version when comparing new runs.
+Some historical-data v2 tasks still need online services. Keep reference
+solutions hidden from the evaluated model. The old shared data include a
+compact NIRISS variant and should not be used as the v2.1 input snapshot.
 
 [Detailed methods and run records](docs/lite72-v2-historical.md) ·
 [GitLab mirror](https://gitlab.zhejianglab.com/jiangxuejian/astrovisbench-lite/) ·
