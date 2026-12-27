@@ -1,5 +1,7 @@
 # Leaderboard versions
 
+- **[20261227 — Combined figure](20261227/README.md)** — adds three frozen-first
+  Lite-72 v2.1 GPT runs without recalculating historical scores.
 - **[Lite-72 frozen-first v2.1 — T1](lite72-v2.1/README.md)** — separately
   reported results under the new selection and data-access policy.
 - **[20261101 — CorrectV order](20261101/correctv/README.md)** — historical

@@ -25,26 +25,30 @@ guaranteed to reproduce full-benchmark scores or model rankings.
 
 **New:** [Frozen-first Lite-72 v2.1 results](leaderboards/lite72-v2.1/README.md)
 for GPT-6.3 Astra High, GPT-6.2 Sol High and GPT-6 Luna Max with Codex (T1).
-These results are separate from the historical table below.
+The figure includes all three; their detailed scores are separate from the
+historical table below.
 
-**Leaderboard [20261101](leaderboards/20261101/correctv/README.md)** ·
-[Version history](leaderboards/README.md). Existing scores are unchanged;
-this dated snapshot was assembled 13 November 2026.
+**Leaderboard [20261227](leaderboards/20261227/README.md)** ·
+[Historical 20261101 snapshot](leaderboards/20261101/correctv/README.md) ·
+[Version history](leaderboards/README.md).
 
-![AstroVisBench model comparison](leaderboards/20261101/correctv/leaderboard.svg)
+![AstroVisBench model comparison, including the three Lite-72 v2.1 GPT runs](leaderboards/20261227/leaderboard.svg)
 
-Hatched bars are our independent runs; `(lite-bench)` marks Lite-72.
+Hatched bars are our independent runs; `(lite-bench)` marks historical Lite-72
+and `(lite-bench v2.1)` marks the frozen-first subset.
 Models are sorted by **CorrectV only**, highest first. VIscore does not affect
 the order. Differences in task sample, tools,
 judge and execution conditions mean this is **not one controlled ranking**.
 The no-tool Qwen result appears in the table only.
-[Download PNG](leaderboards/20261101/correctv/leaderboard.png).
+[Download PNG](leaderboards/20261227/leaderboard.png).
 
 The separate right-hand **VIscore** panel uses its original 0–1 scale.
 VIscore measures reference-product agreement among eligible successful
 processing runs, while CorrectV covers all visualization tasks. Their different
 denominators mean they should be read as separate metrics.
 Reference coverage is incomplete, so these historical VI scores remain provisional.
+
+### Historical scores
 
 | Model | Suite / track | Processing no error ↑ | VIscore ↑ | Visualization no error ↑ | CorrectV ↑ | VisFail ↓ | Minor error ↓ | Major error ↓ |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
@@ -63,7 +67,7 @@ Reference coverage is incomplete, so these historical VI scores remain provision
 | Codex + Qwen3.8-27B Q4_K_M¶ | (lite-72 v2 selection) historical inputs, recovery | 34.72% | 0.5789 | 54.17% | 6.94% | 9.72% | 9.26% | 28.24% |
 
 † Independent full-benchmark model runs without tools.
-§ Tool-assisted agents on the current Lite-72 selection.
+§ Tool-assisted agents on the historical Lite-72 v2 selection.
 ¶ A separate Qwen recovery run with extra attempts; missing submissions count
 as failures. See the [run records](lite72-v2-historical.md).
 

@@ -4,7 +4,7 @@
 
 - How well can AI analyse astronomical data and make scientifically correct plots?
 - **Lite-72** tests 72 workflows: 72 analysis tasks and 72 visualization tasks, selected from the full 432-workflow benchmark.
-- [Lite-72 v2.1 workflow](docs/lite72-frozen-first-v2.1.md) · [Historical results](docs/index.md) · [Historical v2 data (~9.9 GB)](docs/lite72-data-release.md)
+- [Lite-72 v2.1 workflow](docs/lite72-frozen-first-v2.1.md) · [Results](docs/index.md) · [Historical v2 data (~9.9 GB)](docs/lite72-data-release.md)
 
 This fork adds independent evaluations and a lower-cost subset to
 [AstroVisBench](https://github.com/NSF-Simons-CosmicAI-Institute/AstroVisBench).
@@ -20,15 +20,14 @@ the official leaderboard.
 | GPT-6 Luna Max | 50.00% | 0.6593 | 88.89% | 20.83% |
 
 [Full v2.1 scores and judge details](docs/leaderboards/lite72-v2.1/README.md).
-These runs are separate from the historical leaderboard below.
 
-## Historical results — leaderboard 20261101
+## Leaderboard — 20261227
 
-![AstroVisBench model comparison](docs/leaderboards/20261101/correctv/leaderboard.png)
+![AstroVisBench model comparison, including the three Lite-72 v2.1 GPT runs](docs/leaderboards/20261227/leaderboard.png)
 
-[Dated figure, table and reproducibility records](docs/leaderboards/20261101/correctv/README.md)
+[SVG and score sources](docs/leaderboards/20261227/README.md)
+· [Historical 20261101 snapshot](docs/leaderboards/20261101/correctv/README.md)
 · [All versions](docs/leaderboards/README.md).
-This snapshot preserves the existing scores; no reference repairs have been applied.
 
 **CorrectV** is the percentage of all visualization tasks judged free of errors.
 A program that runs successfully is not necessarily scientifically correct.
@@ -39,10 +38,10 @@ Reference coverage is incomplete, so these historical VI scores remain provision
 Models are sorted by **CorrectV only**, highest first. VIscore is shown
 separately and does not affect the order.
 
-The figure includes full-benchmark and Lite results. Tool-assisted agents and
-models without tools are different experiments; the display is not a controlled
-ranking across tracks. Qwen's recovery run includes extra attempts.
-See the [full table, metric definitions and limitations](docs/index.md).
+Full-benchmark and Lite runs differ in tasks, tools and judging; this is not
+a controlled ranking. `(lite-bench v2.1)` marks the frozen-first subset.
+Qwen's recovery run includes extra attempts.
+See the [tables, metric definitions and limitations](docs/index.md).
 
 ## Lite-72 frozen-first v2.1
 

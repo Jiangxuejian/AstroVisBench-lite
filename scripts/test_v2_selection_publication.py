@@ -27,7 +27,7 @@ class PublicationTests(unittest.TestCase):
             'claude-sonnet-3.7','claude-opus-4.0','gpt-4o','qwq',
             'qwen38-27b-q4-k-m','codex-qwen38-lite72-v2-selection-recovery'])
         self.assertEqual([g['id'] for g in leaderboard['display_order']['groups']],
-                         [g[0] for g in GROUPS if g[0]!='lite-v1-t1'])
+                         [g[0] for g in GROUPS if g[0] not in ('lite-v1-t1','frozen-first-v21-t1')])
         self.assertEqual(leaderboard['display_order']['sort_by'],'correct_v')
         self.assertNotIn('weights',leaderboard['display_order'])
         self.assertNotIn('formula',leaderboard['display_order'])
@@ -39,6 +39,31 @@ class PublicationTests(unittest.TestCase):
         text=(ROOT/'docs/index.md').read_text()
         self.assertEqual(text,reorder_markdown(text,list(reversed(rows)),rows))
         self.assertEqual(group_id(rows[-1]),'historical-v2-recovery')
+
+    def test_combined_figure_includes_published_v21_results(self):
+        versions=ROOT/'docs/leaderboards'
+        figure=versions/'20261227'
+        svg=(figure/'leaderboard.svg').read_text()
+        scores=versions/'lite72-v2.1'
+        names=[
+            ('scores.json','GPT-6.3 Astra High'),
+            ('scores-sol-high.json','GPT-6.2 Sol High'),
+            ('scores-luna-max.json','GPT-6 Luna Max'),
+        ]
+        self.assertEqual(svg.count('<!-- (lite-bench v2.1) -->'),len(names))
+        top_rows=[names[0][1],names[1][1],'GPT-6 Astra medium',names[2][1]]
+        self.assertEqual(sorted(top_rows,key=lambda label: svg.index(f'<!-- {label} -->')),top_rows)
+        for file_name,_ in names:
+            m=json.loads((scores/file_name).read_text())['metrics']
+            for key in ('Processing No Error %','Visualization No Error %','CorrectV %'):
+                self.assertIn(f'<!-- {m[key]:.2f} -->',svg)
+            self.assertIn(f"<!-- {m['VIscore']:.3f} -->",svg)
+        self.assertNotIn('<!-- Qwen3.8 -->',svg)
+        self.assertIn('<!-- 100 -->',svg)
+        png=(figure/'leaderboard.png').read_bytes()
+        self.assertEqual(png[:8],b'\x89PNG\r\n\x1a\n')
+        width,height=struct.unpack('>II',png[16:24])
+        self.assertGreater(height,width)
 
     def test_portrait_assets_and_compatibility_aliases(self):
         assets=ROOT/'docs/assets'

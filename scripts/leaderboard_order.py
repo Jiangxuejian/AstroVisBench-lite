@@ -8,12 +8,16 @@ GROUPS = [
      'Lite-72 v2 selection\nhistorical · T1 agents'),
     ('historical-v2-recovery', 'Lite-72 v2 selection · historical inputs · recovery',
      'Lite-72 v2 selection\nhistorical · recovery'),
+    ('frozen-first-v21-t1', 'Lite-72 v2.1 · frozen-first · T1',
+     'Lite-72 v2.1\nfrozen-first · T1'),
 ]
 
 
 def group_id(row):
     if row['source'] == 'published-reference':
         return 'published-full'
+    if row.get('suite') == 'lite72-frozen-first-v2.1':
+        return 'frozen-first-v21-t1'
     if 'recovery' in row.get('suite', ''):
         return 'historical-v2-recovery'
     if 'v2-selection' in row['id']:
