@@ -11,7 +11,14 @@ This fork adds independent evaluations and a lower-cost subset to
 It follows the original generation → execution → judging workflow and is not
 the official leaderboard.
 
-## Results — leaderboard 20261101
+## Latest result — Lite-72 frozen-first v2.1
+
+**GPT-6.3 Astra High + Codex (T1):** 86.11% processing no-error,
+0.6933 VIscore, 100% visualization no-crash, and 41.20% CorrectV.
+[Full v2.1 scores and judge details](docs/leaderboards/lite72-v2.1/README.md).
+This result is separate from the historical leaderboard below.
+
+## Historical results — leaderboard 20261101
 
 ![AstroVisBench model comparison](docs/leaderboards/20261101/correctv/leaderboard.png)
 

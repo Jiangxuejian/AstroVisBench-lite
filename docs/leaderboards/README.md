@@ -1,5 +1,7 @@
 # Leaderboard versions
 
+- **[Lite-72 frozen-first v2.1 — T1](lite72-v2.1/README.md)** — separately
+  reported results under the new selection and data-access policy.
 - **[20261101 — CorrectV order](20261101/correctv/README.md)** — historical
   Full-432 and Lite-72 v2 results with a separate VIscore panel. Presentation
   revised 13 November 2026; no scores recalculated.

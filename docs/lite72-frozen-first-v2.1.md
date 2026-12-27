@@ -1,7 +1,8 @@
 # Lite-72 frozen-first v2.1
 
-This is the versioned reference and data-access workflow, not a new
-leaderboard. The [manifest](data/lite72-frozen-first-v2.1.json) fixes the
+This is the versioned reference and data-access workflow. See
+[v2.1 T1 results](leaderboards/lite72-v2.1/README.md) separately. The
+[manifest](data/lite72-frozen-first-v2.1.json) fixes the
 72 task IDs, upstream dataset and executor, T1 protocol, and frozen input
 snapshot. Task 251 is included in place of 253.
 
@@ -56,4 +57,4 @@ processing values, and Task 281 returned a function only. No missing
 inputs or reference errors blocked execution. Task 219 had zero network
 failures. Task 264's optional live pilot passed on follow-up; four earlier
 Pan-STARRS timeouts are a separate infrastructure record, not model errors.
-No new scores or data archives are published here.
+Data archives are not included in this workflow.

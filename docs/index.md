@@ -23,6 +23,9 @@ guaranteed to reproduce full-benchmark scores or model rankings.
 
 ## Results
 
+**New:** [GPT-6.3 Astra High + Codex on frozen-first Lite-72 v2.1](leaderboards/lite72-v2.1/README.md)
+is reported separately from the historical table below.
+
 **Leaderboard [20261101](leaderboards/20261101/correctv/README.md)** ·
 [Version history](leaderboards/README.md). Existing scores are unchanged;
 this dated snapshot was assembled 13 November 2026.
