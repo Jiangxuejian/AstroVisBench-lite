@@ -11,12 +11,16 @@ This fork adds independent evaluations and a lower-cost subset to
 It follows the original generation → execution → judging workflow and is not
 the official leaderboard.
 
-## Latest result — Lite-72 frozen-first v2.1
+## Latest results — Lite-72 frozen-first v2.1
 
-**GPT-6.3 Astra High + Codex (T1):** 86.11% processing no-error,
-0.6933 VIscore, 100% visualization no-crash, and 41.20% CorrectV.
+| Model + Codex (T1) | Processing No Error | VIscore | Visualization No Error | CorrectV |
+| --- | ---: | ---: | ---: | ---: |
+| GPT-6.3 Astra High | 86.11% | 0.6933 | 100.00% | 41.20% |
+| GPT-6.2 Sol High | 75.00% | 0.6715 | 98.61% | 35.19% |
+| GPT-6 Luna Max | 50.00% | 0.6593 | 88.89% | 20.83% |
+
 [Full v2.1 scores and judge details](docs/leaderboards/lite72-v2.1/README.md).
-This result is separate from the historical leaderboard below.
+These runs are separate from the historical leaderboard below.
 
 ## Historical results — leaderboard 20261101
 
@@ -47,7 +51,7 @@ See the [full table, metric definitions and limitations](docs/index.md).
 **Task 219 is the only required online task** (MAST HCV v3). Task 264 stays
 frozen by default; its live Pan-STARRS check is an optional diagnostic.
 Report network failures separately from model errors. No v2.1 data
-archives or new scores are included; T1 limits and historical scores are unchanged.
+archives are included; T1 limits and historical scores are unchanged.
 
 ## Run historical-data Lite-72 v2
 

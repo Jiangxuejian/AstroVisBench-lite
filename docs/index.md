@@ -23,8 +23,9 @@ guaranteed to reproduce full-benchmark scores or model rankings.
 
 ## Results
 
-**New:** [GPT-6.3 Astra High + Codex on frozen-first Lite-72 v2.1](leaderboards/lite72-v2.1/README.md)
-is reported separately from the historical table below.
+**New:** [Frozen-first Lite-72 v2.1 results](leaderboards/lite72-v2.1/README.md)
+for GPT-6.3 Astra High, GPT-6.2 Sol High and GPT-6 Luna Max with Codex (T1).
+These results are separate from the historical table below.
 
 **Leaderboard [20261101](leaderboards/20261101/correctv/README.md)** ·
 [Version history](leaderboards/README.md). Existing scores are unchanged;
