@@ -4,33 +4,63 @@ const fmt = n => Math.round(n).toLocaleString("en-US");
 const pct = n => n.toFixed(2) + "%";
 const scoreColumns = [
   ["CorrectV", "CorrectV %"], ["Processing no error", "Processing No Error %"],
-  ["VIscore", "VIscore"], ["Visualization no error", "Visualization No Error %"]
+  ["VIscore", "VIscore"], ["Visualization no error", "Visualization No Error %"],
+  ["Avg s/task", "seconds"], ["Est. $/task", "estimate"]
 ];
 const errorColumns = [
   scoreColumns[0], ["Minor", "MiE %"], ["Major", "MaE %"],
   ["VisFail", "VisFail %"], ["Crash", "Crash %"]
 ];
 let results, models, columns = scoreColumns, sortKey = "CorrectV %", descending = true;
-const modelName = m => m.name + (m.effort ? " <small>" + m.effort + "</small>" : "");
+function modelName(m) {
+  const harness = m.track.endsWith(" · T1") ? m.track.split(" · ")[0] : "";
+  // The older Astra record embeds its effort in the display name.
+  const name = m.name.replace(/ Medium$/, "");
+  const effort = m.effort || (name !== m.name ? "Medium" : "");
+  const suffix = [effort, harness].filter(Boolean).join(" · ");
+  return name + (suffix ? " <small>" + suffix + "</small>" : "");
+}
 const sourceRoot = "https://github.com/Jiangxuejian/AstroVisBench-lite/blob/main/";
 const table = (head, rows) => "<thead><tr><th scope='col'>Model</th>" + head +
   "</tr></thead><tbody>" + rows + "</tbody>";
 
+function value(m, key) {
+  if (key === "seconds") return m.timing?.all.mean;
+  if (key === "estimate") {
+    const t = m.timing?.all;
+    const total = t && estimate(t, rates.get(m));
+    return total == null ? null : total/t.n;
+  }
+  return m.metrics[key];
+}
+
 function leaderboard() {
+  hideInfo();
   const head = columns.map(([label, key], i) => {
     const sorted = key === sortKey;
     const order = descending ? "descending" : "ascending";
     const arrow = sorted ? (descending ? "↓" : "↑") : "↕";
     return '<th scope="col"' + (sorted ? ' aria-sort="' + order + '"' : "") +
-      '><button value="' + i + '">' + label + " " + arrow + "</button></th>";
+      '><button value="' + i + '">' + label + "&nbsp;" + arrow + "</button></th>";
   }).join("");
   const suite = $("#suite").value;
   const sorted = results.filter(m => !suite || m.suite === suite)
-    .sort((a,b) => (a.metrics[sortKey] - b.metrics[sortKey]) * (descending ? -1 : 1));
+    .sort((a,b) => {
+      const x = value(a, sortKey), y = value(b, sortKey);
+      if (x == null || y == null) return Number(x == null) - Number(y == null);
+      return (x - y) * (descending ? -1 : 1);
+    });
   $("#count").textContent = sorted.length === 1 ? "1 result" : sorted.length + " results";
   const rows = sorted.map((m, i) => {
     const cells = columns.map(([,key]) => {
-      const v = m.metrics[key];
+      const v = value(m, key);
+      if (key === "estimate" && m.timing) {
+        const label = v == null ? "Set rates" : "$" + v.toFixed(4);
+        return '<td><a class="rate" href="#cost" data-model="' + models.indexOf(m) +
+          '" aria-label="' + label + ' for ' + m.name + '">' + label + '</a></td>';
+      }
+      if (v == null) return '<td class="missing" aria-label="Unavailable">—</td>';
+      if (key === "seconds") return "<td>" + v.toFixed(1) + "</td>";
       if (key === "CorrectV %") return '<td><span class="bar"><i style="width:' +
         v + '%"></i></span><strong>' + pct(v) + "</strong></td>";
       if (key === "VIscore") {
@@ -39,14 +69,30 @@ function leaderboard() {
       }
       return "<td>" + pct(v) + "</td>";
     }).join("");
-    const meta = '<div class="run"><a href="' + sourceRoot + m.source + '">' + m.suite +
-      '</a> · ' + m.track + '</div>';
-    return '<tr><th scope="row"><span class="rank">' + (i+1) + '</span>' + modelName(m) + meta + '</th>' + cells + '</tr>';
+    const info = m.suite + " · " + m.track;
+    return '<tr><th scope="row"><span class="rank">' + (i+1) +
+      '</span><a class="run" href="' + sourceRoot + m.source + '" aria-description="' +
+      info + '">' + modelName(m) + '</a></th>' + cells + '</tr>';
   }).join("");
   $("#scores").innerHTML = table(head, rows);
   $("#score-note").textContent = columns === scoreColumns ?
-    "CorrectV is the share of plot judgments with no scientific or visual errors. VIscore covers only eligible successful analyses." :
+    "Time and estimated cost are per generation task, including checks. Set your own rates to estimate cost. A dash means unavailable." :
     "VisFail means the code ran but did not produce exactly one plot. Crash includes missing plot submissions. For published references, Crash is 100% minus Visualization no error; the original percentages may not sum to 100%.";
+}
+
+// Keep the tooltip outside the scrolling table so it stays visible at the edges.
+let activeRun;
+function hideInfo() {
+  activeRun = null;
+  $("#run-info").hidden = true;
+}
+function showInfo(link, touch = false) {
+  activeRun = link;
+  const tip = $("#run-info"), box = link.getBoundingClientRect();
+  tip.textContent = link.getAttribute("aria-description") + (touch ? " · Tap again for source" : "");
+  tip.hidden = false;
+  tip.style.left = Math.max(8, Math.min(box.left, innerWidth - tip.offsetWidth - 8)) + "px";
+  tip.style.top = (box.top > tip.offsetHeight+10 ? box.top-tip.offsetHeight-5 : box.bottom+5) + "px";
 }
 
 function domains() {
@@ -73,16 +119,21 @@ function domains() {
 
 const moneyFields = ["uncached", "cached", "output"];
 const rates = new Map();
+function estimate(t, prices) {
+  if (!prices || prices.some(p => p === "" || !Number.isFinite(+p) || +p < 0)) return null;
+  const total = moneyFields.reduce((sum, k, i) => sum + t[k] * prices[i], 0)/1e6;
+  return Number.isFinite(total) ? total : null;
+}
+
 function cost() {
-  const index = $("#model").selectedIndex;
-  const t = models[index].timing[$("#stage").value];
+  const model = models[$("#model").selectedIndex];
+  const t = model.timing[$("#stage").value];
   $("#usage").textContent = "Average tokens per task: " + fmt(t.uncached/t.n) + " uncached input · " +
     fmt(t.cached/t.n) + " cached input · " + fmt(t.output/t.n) + " output.";
   const inputs = moneyFields.map(k => $("#" + k));
-  rates.set(index, inputs.map(input => input.value));
-  const valid = inputs.every(input => input.value !== "" && input.validity.valid);
-  const total = moneyFields.reduce((sum, k, i) => sum + t[k] * inputs[i].valueAsNumber, 0)/1e6;
-  $("#price").textContent = valid && Number.isFinite(total) ?
+  rates.set(model, inputs.map(input => input.value));
+  const total = estimate(t, rates.get(model));
+  $("#price").textContent = total != null ?
     "$" + (total/t.n).toFixed(4) + " per task · $" + total.toFixed(2) + " for " + t.n + " tasks (estimated generation cost)" :
     "Enter all three non-negative rates to estimate cost.";
 }
@@ -108,17 +159,48 @@ async function start() {
   $("#suite").onchange = leaderboard;
   models.forEach((m,i) => $("#model").add(new Option(m.name + " " + m.effort, i)));
   $("#model").onchange = () => {
-    const saved = rates.get($("#model").selectedIndex) || [];
+    const saved = rates.get(models[$("#model").selectedIndex]) || [];
     moneyFields.forEach((k,i) => $("#" + k).value = saved[i] ?? "");
     cost();
   };
-  moneyFields.forEach(k => $("#" + k).oninput = cost);
+  moneyFields.forEach(k => $("#" + k).oninput = () => { cost(); leaderboard(); });
   $("#stage").onchange = efficiency;
   $("#metric").onchange = domains;
+  const scores = $("#scores");
+  scores.onpointerover = e => {
+    const link = e.target.closest(".run");
+    if (e.pointerType === "mouse" && link) showInfo(link);
+  };
+  scores.onpointerout = e => {
+    if (e.pointerType === "mouse" && activeRun && !activeRun.contains(e.relatedTarget)) hideInfo();
+  };
+  scores.addEventListener("focusin", e => {
+    if (e.target.matches(".run:focus-visible")) showInfo(e.target);
+  });
+  scores.addEventListener("focusout", hideInfo);
+  document.addEventListener("keydown", e => { if (e.key === "Escape") hideInfo(); });
+  document.addEventListener("pointerdown", e => { if (!e.target.closest(".run")) hideInfo(); });
+  window.addEventListener("scroll", hideInfo, true);
+  window.addEventListener("resize", hideInfo);
   $("#scores").onclick = e => {
-    if (!e.target.matches("button")) return;
+    const link = e.target.closest(".run");
+    if (link && e.detail && (e.pointerType === "touch" || matchMedia("(hover: none)").matches) && activeRun !== link) {
+      e.preventDefault();
+      showInfo(link, true);
+      return;
+    }
+    if (e.target.matches(".rate")) {
+      $("#cost").open = true;
+      $("#stage").value = "all";
+      $("#model").selectedIndex = +e.target.dataset.model;
+      $("#model").onchange();
+      efficiency();
+      $("#uncached").focus({preventScroll:true});
+      return;
+    }
+    if (!e.target.matches("thead button")) return;
     const key = columns[e.target.value][1];
-    descending = key === sortKey ? !descending : !errorColumns.slice(1).some(c => c[1] === key);
+    descending = key === sortKey ? !descending : scoreColumns.slice(0,4).some(c => c[1] === key);
     sortKey = key;
     leaderboard();
     $('#scores [aria-sort] button').focus({preventScroll:true});

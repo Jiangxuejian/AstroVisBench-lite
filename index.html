@@ -21,10 +21,9 @@
     <div class="wrap">
       <canvas id="sky" aria-hidden="true"></canvas>
       <div class="intro">
-        <div class="overline"><i></i> Independent evaluation &nbsp; / &nbsp; All versions</div>
+        <div class="overline"><i></i> Independent evaluation</div>
         <h1>AstroVisBench <em>Lite</em></h1>
         <p>How well do AI models and agents analyse astronomy data and produce scientifically correct plots?</p>
-        <div class="facts"><span>Full-432</span><span>Lite-72 v1, v2 &amp; v2.1</span><span>6 domains</span></div>
       </div>
     </div>
   </section>
@@ -42,10 +41,10 @@
           </select>
         </div>
       </div>
-      <p class="sub" id="comparison">Task samples, tools and judges vary. Sorting across versions is for browsing, not a controlled ranking. <a href="#methods">Details ↓</a></p>
+      <p class="sub" id="comparison">Hover or tap a model for its version and protocol. Task samples, tools and judges vary. <a href="#methods">Details ↓</a></p>
       <div class="frame" tabindex="0" role="region" aria-label="Sortable model results"><table id="scores"></table></div>
+      <div id="run-info" aria-hidden="true" hidden></div>
       <p id="score-note" class="note"></p>
-      <p class="note">Select a version label in the table to open the source record. The domain and efficiency sections below cover only runs with verified v2.1 logs.</p>
     </section>
     <section id="domains">
       <div class="heading"><h2>Performance by domain</h2>
@@ -65,7 +64,7 @@
       <p class="note">A missing submission is not an execution crash. The logs show tool-validation stops for Sol and both tool-validation and token-limit stops for Luna.</p>
       <details id="cost" open>
         <summary>Estimate cost per task</summary>
-        <p>No invoices were recorded. Enter your own USD rates per million tokens for the selected model. Prices stay in this browser tab.</p>
+        <p>No invoices were recorded. Enter USD rates per million tokens. The <a href="#leaderboard">leaderboard</a> shows the estimate across all 144 tasks. Rates stay in this tab.</p>
         <div class="fields">
           <label>Model<select id="model"></select></label>
           <label>Uncached input<input id="uncached" type="number" min="0" step="any" placeholder="$/M"></label>
