@@ -34,6 +34,11 @@ h1{font-size:clamp(38px,5vw,65px);line-height:1.12;letter-spacing:-.058em;margin
 h2{font-size:29px;line-height:1.22;letter-spacing:-1px}
 h3{font-size:17px;letter-spacing:-.35px}
 .controls{margin:15px 0}
+.filter{display:flex;align-items:center;gap:12px}
+#comparison{margin:0 0 15px}
+#scores tbody th{padding-block:11px}
+.run{margin-left:30px;font-size:12px;color:var(--muted);font-weight:500;letter-spacing:0}
+.run a{font-weight:600}
 .switch{padding:4px;background:#eff1f8;border-radius:9px;display:inline-flex}
 button{font:inherit;background:none;color:var(--muted);cursor:pointer;border:0;font-weight:550;font-size:14px}
 .switch button{border-radius:6px;padding:6px 15px}
@@ -107,6 +112,8 @@ footer{padding:24px 0;background:var(--soft);border-top:1px solid var(--line)}
   .rank{width:20px}
   .bar{display:none}
   th small{display:block}
+  .run{margin-left:20px;max-width:155px;white-space:normal}
+  #scores th small{display:inline}
   .links{gap:10px 20px}
 }
 @media(max-width:520px){
@@ -118,6 +125,8 @@ footer{padding:24px 0;background:var(--soft);border-top:1px solid var(--line)}
   .fields{grid-template-columns:1fr}
   .heading select{max-width:100%}
   .rank{display:none}
+  .run{margin-left:0}
+  #scores tbody th{white-space:normal;min-width:135px;max-width:147px;overflow-wrap:anywhere}
   tbody th,thead th,td,#heat tbody th{padding:12px 9px}
   .frame{border-radius:8px}
   .note{font-size:13px}

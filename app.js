@@ -10,8 +10,9 @@ const errorColumns = [
   scoreColumns[0], ["Minor", "MiE %"], ["Major", "MaE %"],
   ["VisFail", "VisFail %"], ["Crash", "Crash %"]
 ];
-let models, columns = scoreColumns, sortKey = "CorrectV %", descending = true;
-const modelName = m => m.name + " <small>" + m.effort + "</small>";
+let results, models, columns = scoreColumns, sortKey = "CorrectV %", descending = true;
+const modelName = m => m.name + (m.effort ? " <small>" + m.effort + "</small>" : "");
+const sourceRoot = "https://github.com/Jiangxuejian/AstroVisBench-lite/blob/main/";
 const table = (head, rows) => "<thead><tr><th scope='col'>Model</th>" + head +
   "</tr></thead><tbody>" + rows + "</tbody>";
 
@@ -23,21 +24,29 @@ function leaderboard() {
     return '<th scope="col"' + (sorted ? ' aria-sort="' + order + '"' : "") +
       '><button value="' + i + '">' + label + " " + arrow + "</button></th>";
   }).join("");
-  const sorted = [...models].sort((a,b) => (a.metrics[sortKey] - b.metrics[sortKey]) * (descending ? -1 : 1));
+  const suite = $("#suite").value;
+  const sorted = results.filter(m => !suite || m.suite === suite)
+    .sort((a,b) => (a.metrics[sortKey] - b.metrics[sortKey]) * (descending ? -1 : 1));
+  $("#count").textContent = sorted.length + " results";
   const rows = sorted.map((m, i) => {
     const cells = columns.map(([,key]) => {
       const v = m.metrics[key];
       if (key === "CorrectV %") return '<td><span class="bar"><i style="width:' +
         v + '%"></i></span><strong>' + pct(v) + "</strong></td>";
-      if (key === "VIscore") return '<td>' + v.toFixed(4) + ' <small>n=' + m.eligible + '</small></td>';
+      if (key === "VIscore") {
+        const n = m.eligible == null ? "" : " <small>n=" + m.eligible + "</small>";
+        return "<td>" + v.toFixed(m.track === "Published" ? 3 : 4) + n + "</td>";
+      }
       return "<td>" + pct(v) + "</td>";
     }).join("");
-    return '<tr><th scope="row"><span class="rank">' + (i+1) + '</span>' + modelName(m) + '</th>' + cells + '</tr>';
+    const meta = '<div class="run"><a href="' + sourceRoot + m.source + '">' + m.suite +
+      '</a> · ' + m.track + '</div>';
+    return '<tr><th scope="row"><span class="rank">' + (i+1) + '</span>' + modelName(m) + meta + '</th>' + cells + '</tr>';
   }).join("");
   $("#scores").innerHTML = table(head, rows);
   $("#score-note").textContent = columns === scoreColumns ?
     "CorrectV is the share of plot judgments with no scientific or visual errors. VIscore covers only eligible successful analyses." :
-    "Each row covers 216 outcomes. VisFail means the code ran but did not produce exactly one plot. Crash includes missing plot submissions.";
+    "VisFail means the code ran but did not produce exactly one plot. Crash includes missing plot submissions. For published references, Crash is 100% minus Visualization no error; the original percentages may not sum to 100%.";
 }
 
 function domains() {
@@ -94,8 +103,9 @@ function efficiency() {
 async function start() {
   const response = await fetch("./metrics.json");
   if (!response.ok) throw Error("Results unavailable");
-  models = await response.json();
-  $("time").textContent = models.map(m => m.date).sort().at(-1);
+  results = await response.json();
+  models = results.filter(m => m.timing && m.domains);
+  $("#suite").onchange = leaderboard;
   models.forEach((m,i) => $("#model").add(new Option(m.name + " " + m.effort, i)));
   $("#model").onchange = () => {
     const saved = rates.get($("#model").selectedIndex) || [];

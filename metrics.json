@@ -46,7 +46,8 @@
       "Visualization No Error %": 100.0
     },
     "name": "GPT-6.3 Astra",
-    "source": "scores.json",
+    "source": "docs/leaderboards/lite72-v2.1/scores.json",
+    "suite": "Lite-72 v2.1",
     "timing": {
       "all": {
         "cached": 10255214,
@@ -85,13 +86,15 @@
         "uncached": 785978
       }
     },
+    "track": "Codex \u00b7 T1",
     "trials": {
       "Crash": 0,
       "Major Error": 41,
       "Minor Error": 77,
       "No Error": 89,
       "VisFail": 9
-    }
+    },
+    "workflows": 72
   },
   {
     "date": "2026-12-27",
@@ -140,7 +143,8 @@
       "Visualization No Error %": 98.61111111111111
     },
     "name": "GPT-6.2 Sol",
-    "source": "scores-sol-high.json",
+    "source": "docs/leaderboards/lite72-v2.1/scores-sol-high.json",
+    "suite": "Lite-72 v2.1",
     "timing": {
       "all": {
         "cached": 12093414,
@@ -179,13 +183,15 @@
         "uncached": 740892
       }
     },
+    "track": "Codex \u00b7 T1",
     "trials": {
       "Crash": 3,
       "Major Error": 59,
       "Minor Error": 66,
       "No Error": 76,
       "VisFail": 12
-    }
+    },
+    "workflows": 72
   },
   {
     "date": "2026-12-27",
@@ -234,7 +240,8 @@
       "Visualization No Error %": 88.88888888888889
     },
     "name": "GPT-6 Luna",
-    "source": "scores-luna-max.json",
+    "source": "docs/leaderboards/lite72-v2.1/scores-luna-max.json",
+    "suite": "Lite-72 v2.1",
     "timing": {
       "all": {
         "cached": 7658507,
@@ -273,12 +280,284 @@
         "uncached": 631107
       }
     },
+    "track": "Codex \u00b7 T1",
     "trials": {
       "Crash": 24,
       "Major Error": 61,
       "Minor Error": 71,
       "No Error": 45,
       "VisFail": 15
-    }
+    },
+    "workflows": 72
+  },
+  {
+    "eligible": 40,
+    "metrics": {
+      "CorrectV %": 25.925925925925927,
+      "Crash %": 16.666666666666668,
+      "MaE %": 24.074074074074073,
+      "MiE %": 25.0,
+      "Processing No Error %": 66.66666666666667,
+      "VIscore": 0.67,
+      "VisFail %": 8.333333333333334,
+      "Visualization No Error %": 83.33333333333333
+    },
+    "name": "GPT-6 Astra Medium",
+    "source": "docs/data/gpt6-v2-selection-audit.json",
+    "suite": "Lite-72 v2",
+    "track": "Codex \u00b7 T1",
+    "workflows": 72
+  },
+  {
+    "eligible": 33,
+    "metrics": {
+      "CorrectV %": 17.59259259259259,
+      "Crash %": 13.88888888888889,
+      "MaE %": 34.25925925925926,
+      "MiE %": 21.75925925925926,
+      "Processing No Error %": 61.111111111111114,
+      "VIscore": 0.6161616161616161,
+      "VisFail %": 12.5,
+      "Visualization No Error %": 86.11111111111111
+    },
+    "name": "Kimi K3",
+    "source": "docs/data/claude-k3-v2-selection-audit.json",
+    "suite": "Lite-72 v2",
+    "track": "Claude Code \u00b7 T1",
+    "workflows": 72
+  },
+  {
+    "eligible": 113,
+    "metrics": {
+      "CorrectV %": 16.049382716049383,
+      "Crash %": 23.14814814814815,
+      "MaE %": 31.790123456790123,
+      "MiE %": 18.132716049382715,
+      "Processing No Error %": 48.148148148148145,
+      "VIscore": 0.7308997050147493,
+      "VisFail %": 10.87962962962963,
+      "Visualization No Error %": 76.85185185185185
+    },
+    "name": "Kimi K3",
+    "source": "docs/data/k3-audit.json",
+    "suite": "Full-432",
+    "track": "No tools",
+    "workflows": 432
+  },
+  {
+    "eligible": null,
+    "metrics": {
+      "CorrectV %": 15.7,
+      "Crash %": 20.1,
+      "MaE %": 28.5,
+      "MiE %": 25.9,
+      "Processing No Error %": 69.2,
+      "VIscore": 0.6,
+      "VisFail %": 9.3,
+      "Visualization No Error %": 79.9
+    },
+    "name": "Gemini 2.5 Pro",
+    "source": "docs/data/leaderboard.json",
+    "suite": "Full-432",
+    "track": "Published",
+    "workflows": 432
+  },
+  {
+    "eligible": null,
+    "metrics": {
+      "CorrectV %": 10.4,
+      "Crash %": 30.3,
+      "MaE %": 29.6,
+      "MiE %": 26.4,
+      "Processing No Error %": 48.6,
+      "VIscore": 0.694,
+      "VisFail %": 2.8,
+      "Visualization No Error %": 69.7
+    },
+    "name": "o3-mini",
+    "source": "docs/data/leaderboard.json",
+    "suite": "Full-432",
+    "track": "Published",
+    "workflows": 432
+  },
+  {
+    "eligible": null,
+    "metrics": {
+      "CorrectV %": 10.4,
+      "Crash %": 35.4,
+      "MaE %": 29.9,
+      "MiE %": 20.1,
+      "Processing No Error %": 43.1,
+      "VIscore": 0.527,
+      "VisFail %": 3.7,
+      "Visualization No Error %": 64.6
+    },
+    "name": "Qwen-2.5",
+    "source": "docs/data/leaderboard.json",
+    "suite": "Full-432",
+    "track": "Published",
+    "workflows": 432
+  },
+  {
+    "eligible": null,
+    "metrics": {
+      "CorrectV %": 9.7,
+      "Crash %": 28.7,
+      "MaE %": 30.6,
+      "MiE %": 21.5,
+      "Processing No Error %": 44.7,
+      "VIscore": 0.546,
+      "VisFail %": 9.0,
+      "Visualization No Error %": 71.3
+    },
+    "name": "Llama-4 Maverick",
+    "source": "docs/data/leaderboard.json",
+    "suite": "Full-432",
+    "track": "Published",
+    "workflows": 432
+  },
+  {
+    "eligible": null,
+    "metrics": {
+      "CorrectV %": 9.5,
+      "Crash %": 34.7,
+      "MaE %": 19.2,
+      "MiE %": 14.6,
+      "Processing No Error %": 49.1,
+      "VIscore": 0.633,
+      "VisFail %": 21.3,
+      "Visualization No Error %": 65.3
+    },
+    "name": "Claude Sonnet 3.7",
+    "source": "docs/data/leaderboard.json",
+    "suite": "Full-432",
+    "track": "Published",
+    "workflows": 432
+  },
+  {
+    "eligible": null,
+    "metrics": {
+      "CorrectV %": 9.3,
+      "Crash %": 33.1,
+      "MaE %": 16.0,
+      "MiE %": 28.9,
+      "Processing No Error %": 49.8,
+      "VIscore": 0.644,
+      "VisFail %": 12.7,
+      "Visualization No Error %": 66.9
+    },
+    "name": "Claude Opus 4.0",
+    "source": "docs/data/leaderboard.json",
+    "suite": "Full-432",
+    "track": "Published",
+    "workflows": 432
+  },
+  {
+    "eligible": null,
+    "metrics": {
+      "CorrectV %": 8.6,
+      "Crash %": 32.6,
+      "MaE %": 28.5,
+      "MiE %": 23.4,
+      "Processing No Error %": 46.3,
+      "VIscore": 0.48,
+      "VisFail %": 6.0,
+      "Visualization No Error %": 67.4
+    },
+    "name": "GPT-4o",
+    "source": "docs/data/leaderboard.json",
+    "suite": "Full-432",
+    "track": "Published",
+    "workflows": 432
+  },
+  {
+    "eligible": null,
+    "metrics": {
+      "CorrectV %": 8.2,
+      "Crash %": 60.9,
+      "MaE %": 14.9,
+      "MiE %": 12.6,
+      "Processing No Error %": 35.9,
+      "VIscore": 0.472,
+      "VisFail %": 3.9,
+      "Visualization No Error %": 39.1
+    },
+    "name": "QwQ",
+    "source": "docs/data/leaderboard.json",
+    "suite": "Full-432",
+    "track": "Published",
+    "workflows": 432
+  },
+  {
+    "eligible": 108,
+    "metrics": {
+      "CorrectV %": 7.175925925925926,
+      "Crash %": 47.4537037037037,
+      "MaE %": 24.92283950617284,
+      "MiE %": 10.493827160493828,
+      "Processing No Error %": 32.175925925925924,
+      "VIscore": 0.4737654320987654,
+      "VisFail %": 9.953703703703704,
+      "Visualization No Error %": 52.5462962962963
+    },
+    "name": "Qwen3.8-27B Q4_K_M",
+    "source": "docs/data/qwen38-audit.json",
+    "suite": "Full-432",
+    "track": "No tools",
+    "workflows": 432
+  },
+  {
+    "eligible": 19,
+    "metrics": {
+      "CorrectV %": 6.944444444444445,
+      "Crash %": 45.833333333333336,
+      "MaE %": 28.24074074074074,
+      "MiE %": 9.25925925925926,
+      "Processing No Error %": 34.72222222222222,
+      "VIscore": 0.5789473684210527,
+      "VisFail %": 9.722222222222221,
+      "Visualization No Error %": 54.166666666666664
+    },
+    "name": "Qwen3.8-27B Q4_K_M",
+    "source": "docs/data/codex-qwen38-v2-selection-recovery-audit.json",
+    "suite": "Lite-72 v2",
+    "track": "Codex \u00b7 Recovery",
+    "workflows": 72
+  },
+  {
+    "eligible": 33,
+    "metrics": {
+      "CorrectV %": 18.51851851851852,
+      "Crash %": 15.277777777777779,
+      "MaE %": 35.648148148148145,
+      "MiE %": 19.444444444444443,
+      "Processing No Error %": 62.5,
+      "VIscore": 0.6565656565656566,
+      "VisFail %": 11.11111111111111,
+      "Visualization No Error %": 84.72222222222221
+    },
+    "name": "Kimi K3",
+    "source": "docs/data/claude-k3-lite-audit.json",
+    "suite": "Lite-72 v1",
+    "track": "Claude Code \u00b7 T1",
+    "workflows": 72
+  },
+  {
+    "eligible": 21,
+    "metrics": {
+      "CorrectV %": 11.11111111111111,
+      "Crash %": 43.05555555555556,
+      "MaE %": 19.444444444444443,
+      "MiE %": 12.5,
+      "Processing No Error %": 37.5,
+      "VIscore": 0.38095238095238093,
+      "VisFail %": 13.88888888888889,
+      "Visualization No Error %": 56.94444444444444
+    },
+    "name": "Qwen3.8-27B Q4_K_M",
+    "source": "docs/data/qwen38-audit.json",
+    "suite": "Lite-72 v1",
+    "track": "No tools \u00b7 Full subset",
+    "workflows": 72
   }
 ]
