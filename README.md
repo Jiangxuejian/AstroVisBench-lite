@@ -43,14 +43,15 @@ a controlled ranking. `(lite-bench v2.1)` marks the frozen-first subset.
 Qwen's recovery run includes extra attempts.
 See the [tables, metric definitions and limitations](docs/index.md).
 
-## Lite-72 frozen-first v2.1
+## Run Lite-72 frozen-first v2.1
 
 [Manifest](docs/data/lite72-frozen-first-v2.1.json) · [Operator guide](docs/lite72-frozen-first-v2.1.md)
 
-**Task 219 is the only required online task** (MAST HCV v3). Task 264 stays
-frozen by default; its live Pan-STARRS check is an optional diagnostic.
-Report network failures separately from model errors. No v2.1 data
-archives are included; T1 limits and historical scores are unchanged.
+1. Ask the maintainer for the audited v2.1 runner, T1 supervisor and submission instructions before starting. The repository alone cannot run controlled T1.
+2. Look for `lite72-data-v2.1` in [GitHub Releases](https://github.com/Jiangxuejian/AstroVisBench-lite/releases). If absent, wait for publication. Follow `SETUP.md` in the setup ZIP. The 6.57 GB mirror is **not** the entire dataset.
+3. Give your coordinator the [v2.1 operator prompt](LITE72_V21_AGENT_PROMPT.md). Preflight both stages before generation. Only Task 219 requires live data during the run; Task 264’s live check is optional.
+
+Do not use the historical v2 bundle or packager for v2.1.
 
 ## Run historical-data Lite-72 v2
 

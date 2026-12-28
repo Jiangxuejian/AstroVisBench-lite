@@ -1,4 +1,7 @@
-# Submit your Lite-72 results for scoring
+# Submit historical Lite-72 v2 results only
+
+**Running v2.1?** Use the [v2.1 handoff](lite72-frozen-first-v2.1.md#submission)
+instead. This packager checks a different selection.
 
 After execution, send the maintainer **two files**: your result archive
 (`my-run.tar.gz`) and its checksum (`my-run.tar.gz.sha256`).
@@ -9,7 +12,7 @@ You do **not** need to run a judge or provide judge credentials.
 Copy this message to the coordinating agent that ran the benchmark:
 
 ```text
-Package my completed Lite-72 run for maintainer-side scoring.
+Package historical Lite-72 v2 only. Stop if the run is v2.1 or the version is unknown.
 Read docs/SUBMIT_RESULTS.md and use scripts/package_lite72_submission.py.
 Locate the run directory and original full benchmark JSON; ask if uncertain.
 First run --check-only. Preserve generated code, failed tasks, inspection
@@ -64,7 +67,7 @@ python scripts/package_lite72_submission.py \
   --output /path/to/submissions/my-run.tar.gz --reviewed
 ```
 
-The checker requires the current v2 selection: 72 workflows / 144 stage records.
+The checker requires the historical v2 selection: 72 workflows / 144 stage records.
 It preserves raw results and plots, flags missing code, and refuses incomplete
 coverage or overwritten outputs. It does not evaluate science or certify privacy.
 

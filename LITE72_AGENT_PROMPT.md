@@ -1,8 +1,7 @@
-# Lite-72: generate, execute and submit
+# Historical Lite-72 v2 only: generate, execute and submit
 
 This prompt and the submission checker are for **historical-data v2**.
-For [frozen-first v2.1](docs/lite72-frozen-first-v2.1.md), follow its separate
-manifest and reference/data workflow; do not submit under the historical track.
+For frozen-first runs use the [v2.1 operator prompt](LITE72_V21_AGENT_PROMPT.md).
 
 Copy the prompt below into your **operator agent**, fill the configuration, and
 send the resulting archive to the maintainer. **Do not run judges.**
@@ -10,7 +9,7 @@ send the resulting archive to the maintainer. **Do not run judges.**
 Execution already finished? Use the [short submission guide](docs/SUBMIT_RESULTS.md).
 
 Scope: **72 workflows / 144 stages**, using the **v2 UID selection with historical
-upstream inputs**, not the unreleased frozen-file/SQLite benchmark. Live services
+upstream inputs**, not frozen-first v2.1. Live services
 and environment differences still limit comparability.
 
 Optional inputs: the [~9.9 GB shared bundle](docs/lite72-data-release.md) is
@@ -35,11 +34,12 @@ happen **during generation**, never after final evaluation. New runs use the
 ## Copy-paste operator prompt
 
 ```text
+Run historical Lite-72 v2 only. Stop if the requested version is v2.1.
 Act as the experiment OPERATOR, not the evaluated solver. Follow the original
 AstroVisBench generation/execution workflow. Produce an UNJUDGED submission.
 
 CONFIGURATION — fill before starting; ask about missing choices or permissions
-  CHECKOUT = <clone of https://github.com/Jiangxuejian/AstroVisBench>
+  CHECKOUT = <clone of https://github.com/Jiangxuejian/AstroVisBench-lite>
   RUN_DIR = <new empty directory outside the repository>
   RUN_ID = <model-harness-track-date>
   TRACK = T1  # default; T0 or agent-pilot only if explicitly selected

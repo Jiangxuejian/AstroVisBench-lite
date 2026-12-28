@@ -11,15 +11,28 @@ snapshot. Task 251 is included in place of 253.
 | Default | 71 frozen tasks; only Task 219 uses live MAST HCV v3. It discovers the source and fetches its light curve, with no cached answer. |
 | Optional | Task 264 may also run a separate live Pan-STARRS Crab cutout diagnostic. Its frozen result remains in the default 72. |
 
+## Before downloading
+
+Ask the maintainer for the versioned reference runner, its configuration
+and launch command, the audited T1 supervisor and the private handoff format.
+These are **not** provided by the planning script. Stop if any are missing.
+Use the [v2.1 operator prompt](../LITE72_V21_AGENT_PROMPT.md).
+
+Find `lite72-data-v2.1` in [Releases](https://github.com/Jiangxuejian/AstroVisBench-lite/releases).
+If it is not public yet, wait. Download all four mirror parts (6.57 GB total),
+`SHA256SUMS` and `lite72-v2.1-setup.zip`. Follow the ZIP’s `SETUP.md` to verify
+and restore the data. Setup also downloads provider files and needs the extracted
+[upstream environment](https://github.com/NSF-Simons-CosmicAI-Institute/AstroVisBench#environment-setup)
+(about 46 GB to download if not already available). Do not substitute the
+historical v2 bundle. Keep setup files and upstream notebooks operator-only.
+
 ## Operator workflow
 
 1. Select the exact task IDs from the pinned upstream dataset. The code blocks
    below create the input and print the default plan; replace the two shell
    variables with your private source path and a new run directory.
-2. Obtain the matching frozen snapshot and audited execution environment
-   separately. This GitHub update does **not** include those inputs. The existing
-   [20261109 data bundle](lite72-data-release.md) is for historical-data v2;
-   it is not the v2.1 snapshot.
+2. Mount restored `frozen-data/files` read-only in the runner. Limit each
+   solver session to the allowed inputs for its own stage.
 3. Preflight both reference stages in the prepared runner. Use read-only
    frozen inputs and no general network access. Only the named public data
    requests pass through the [HCV](../scripts/live_hcv_v3.py) or optional
@@ -36,7 +49,13 @@ python scripts/select_lite72_subset.py --benchmark "$FULL_BENCHMARK_JSON" \
   --manifest docs/data/lite72-frozen-first-v2.1.json \
   --output "$RUN_DIR/selected_benchmark.json"
 python scripts/lite72_v21_workflow.py
-# Check the report from the prepared operator's reference run:
+```
+
+Now use the maintainer’s runner command to execute both reference stages
+for all 72 workflows and write `$RUN_DIR/preflight-report.json`. **Do not**
+use the printed plan as the report. Then validate the runner’s output:
+
+```sh
 python scripts/lite72_v21_workflow.py --check-report "$RUN_DIR/preflight-report.json"
 ```
 
@@ -50,6 +69,15 @@ before final execution and give every future compared run the same input
 policy. The historical-data submission checker is not a v2.1 intake path.
 Do not submit v2.1 results as historical v2.
 
+## Submission
+
+Arrange private v2.1 intake with the maintainer **before inference**. There
+is no public v2.1 packager. Keep the manifest and input hashes, preflight
+report, model and harness versions, T1 events, all 144 stage records (including
+failures), frozen code and raw execution results with plots. Report network
+failures separately. Review for secrets and send only the agreed evidence
+privately. Leave judging to the maintainer.
+
 ## Reference check
 
 The default preflight produced 72 plots; 71 tasks captured scientific
@@ -57,4 +85,3 @@ processing values, and Task 281 returned a function only. No missing
 inputs or reference errors blocked execution. Task 219 had zero network
 failures. Task 264's optional live pilot passed on follow-up; four earlier
 Pan-STARRS timeouts are a separate infrastructure record, not model errors.
-Data archives are not included in this workflow.
