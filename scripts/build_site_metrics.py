@@ -1,6 +1,8 @@
 """Build only public aggregates. Run: python scripts/build_site_metrics.py /path/to/private/runs"""
 import argparse
 from collections import Counter, defaultdict
+from datetime import datetime
+from decimal import Decimal
 from hashlib import sha256
 import json
 from math import ceil, isclose
@@ -22,6 +24,18 @@ MODELS = {
     "scores-luna-max.json": "GPT-6 Luna",
 }
 
+# Standard, non-batch API equivalents, in USD per million tokens.
+PRICE_DATE = "2026-12-28"
+OPENAI = "https://developers.openai.com/api/docs/pricing?latest-pricing=standard&latest-pricing-expanded=true"
+KIMI = "https://platform.kimi.ai/"
+# Returned ID: (uncached input, cached input, output, official rate card)
+API_RATES = {
+    "gpt-6.3-astra": (8, 0.40, 40, OPENAI),
+    "gpt-6.2-sol": (2, 0.10, 10, OPENAI),
+    "gpt-6-luna": (0.10, 0.01, 0.50, OPENAI),
+    "k3.1-pro": (2, 0.20, 10, KIMI),
+}
+
 
 def read(path):
     return json.loads(path.read_text(encoding="utf-8"))
@@ -30,6 +44,91 @@ def read(path):
 def require(condition, message):
     if not condition:
         raise ValueError(message)
+
+
+def add_estimates(model_id, groups):
+    if model_id not in API_RATES:
+        return None
+    uncached, cached, output, source = API_RATES[model_id]
+    rates = dict(uncached=uncached, cached=cached, output=output)
+    for stats in groups.values():
+        total = sum(stats[k] * Decimal(str(rate)) for k, rate in rates.items()) / 1_000_000
+        stats["estimated_usd"] = float(total)
+        stats["estimated_usd_per_task"] = float(total / stats["n"])
+    return dict(model_id=model_id, as_of=PRICE_DATE, source=source, usd_per_million=rates)
+
+
+def approval_waits(folder, events):
+    """Only exclude a frozen missing stage's wait for a matching resume receipt."""
+    private = folder / "private"
+    approvals = defaultdict(list)
+    files = list(private.glob("resume-missing-*.json"))
+    files.extend((private / "auto-missing").glob("approval-*.json"))
+    for path in files:
+        data = read(path)
+        when = (data["created"] if "created" in data
+                else datetime.fromisoformat(data["created_utc"]).timestamp())
+        for s in data["stages"]:
+            approvals[s["uid"], s["stage"]].append(when)
+    waits = []
+    for stop, start in zip(events[1::2], events[2::2]):
+        if stop["status"] != "missing" or stop["terminal_reason"] != "infrastructure_failure":
+            continue
+        candidates = [t for t in approvals[stop["uid"], stop["stage"]]
+                      if stop["time"] <= t <= start["time"]]
+        if candidates:
+            waits.append(min(candidates) - stop["time"])
+    return sum(waits)
+
+
+def reference_wait(folder, manifest):
+    if not manifest["execution"].get("recovery_evidence"):
+        return 0
+    # Pin the observed interval, not filesystem times that may change on restore.
+    # Original task 277 executed.json closed at 07:08:34.994 UTC. Recovery
+    # started at 07:21:59 UTC. Keep both reference attempts and model execution.
+    evidence = "private/execution-recovery/20261228T072159Z"
+    require(manifest["run_id"] == "claude-code-k31-pro-high-t1-lite72-v21"
+            and manifest["execution"]["recovery_evidence"] == evidence,
+            "Review final-execution recovery timing")
+    status = read(folder / evidence / "prior-status.json")
+    require(status["stage"] == "blocked_v21_execution" and status["source_task"] == 277
+            and "reference plot missing" in status["error"], "Unexpected recovery cause")
+    return (datetime.fromisoformat("2026-12-28T07:21:59+00:00")
+            - datetime.fromisoformat("2026-12-28T07:08:35+00:00")).total_seconds()
+
+
+def elapsed_run(folder, events, ledger, manifest):
+    """One observed run span. Final execution is not individually timed by stage."""
+    pairs = list(zip(events[::2], events[1::2]))
+    require(len(events) == 2 * len(ledger), "Incomplete stage timing")
+    expected = {(row["uid"], row["stage"]) for row in ledger}
+    for start, stop in pairs:
+        key = (start["uid"], start["stage"])
+        require(start["type"] == "stage_started" and stop["type"] == "stage_frozen"
+                and key == (stop["uid"], stop["stage"]) and key in expected
+                and start["time"] <= stop["time"], "Invalid stage timing")
+        expected.remove(key)
+    gaps = [b["time"] - a["time"] for a, b in zip(events[1::2], events[2::2])]
+    require(all(g >= 0 for g in gaps), "Overlapping generation sessions")
+    first, frozen = events[0]["time"], events[-1]["time"]
+    finished_utc = manifest["finished_utc"]
+    end = datetime.fromisoformat(finished_utc.replace("Z", "+00:00")).timestamp()
+    active = sum(r["elapsed_seconds"] for r in ledger)
+    blocked = approval_waits(folder, events)
+    recovery = reference_wait(folder, manifest)
+    adjusted = end - first - blocked - recovery
+    require(end - frozen >= recovery and frozen - first >= active + blocked, "Invalid run timestamps")
+    return dict(first_stage_utc=events[0]["utc"], last_stage_utc=events[-1]["utc"],
+                execution_finished_utc=finished_utc,
+                active_generation_seconds=round(active, 3),
+                harness_wait_seconds=round(blocked, 3),
+                reference_wait_seconds=recovery,
+                generation_seconds=round(frozen - first - blocked, 3),
+                execution_seconds=round(end - frozen - recovery, 3),
+                total_seconds=round(end - first, 3),
+                adjusted_seconds=round(adjusted, 3),
+                adjusted_seconds_per_task=round(adjusted / len(ledger), 3))
 
 
 def historical_scores():
@@ -118,16 +217,23 @@ def aggregate(runs, filename, name):
     require(len(ledger) == 144 and {(x["uid"], x["stage"]) for x in ledger} == stages,
             "Incomplete stage ledger")
     usage = defaultdict(Counter)
+    boundaries = []
+    model_id = score["model"]["returned_id"]
     with (folder / "generation_events.jsonl").open(encoding="utf-8") as stream:
         for event in map(json.loads, stream):
+            if event["type"] in ("stage_started", "stage_frozen"):
+                boundaries.append(event)
             if event["type"] != "route_verified":
                 continue
             entry = usage[event["uid"], event["stage"]]
+            require(event["model_returned"] == model_id, "Model mismatch")
             if claude:
-                require(event["model_returned"] == score["model"]["returned_id"], "Model mismatch")
                 uncached, cached, output = messages_usage(folder, event)
             else:
                 u = event["usage"]
+                require(u["input_tokens"] <= 272_000, "Review long-context pricing")
+                require(not u["input_tokens_details"].get("cache_write_tokens"),
+                        "Cache writes need separate pricing")
                 cached = u["input_tokens_details"]["cached_tokens"]
                 uncached, output = u["input_tokens"] - cached, u["output_tokens"]
             require(min(uncached, cached, output) >= 0, "Invalid token accounting")
@@ -149,6 +255,9 @@ def aggregate(runs, filename, name):
     groups = {s: timing([x for x in ledger if x["stage"] == s])
               for s in ("processing", "visualization")}
     groups["all"] = timing(ledger)
+    pricing = add_estimates(model_id, groups)
+    require(manifest["execution"]["exit_code"] == 0, "Final execution incomplete")
+    elapsed = elapsed_run(folder, boundaries, ledger, manifest)
     records = read(judge / "gpt63_astra_xhigh_judged.json")
     require(len(records) == 72 and {x["uid"] for x in records} == set(domains),
             "Incomplete judgments")
@@ -175,7 +284,7 @@ def aggregate(runs, filename, name):
                 workflows=72,
                 source=str((SCORES / filename).relative_to(ROOT)), metrics=score["metrics"],
                 trials=score["trial_counts"],
-                eligible=len(vi), timing=groups, domains=breakdown,
+                eligible=len(vi), timing=groups, domains=breakdown, pricing=pricing, elapsed=elapsed,
                 date=score["finished_utc"][:10])
 
 

@@ -25,12 +25,8 @@ const table = (head, rows) => "<thead><tr><th scope='col'>Model</th>" + head +
   "</tr></thead><tbody>" + rows + "</tbody>";
 
 function value(m, key) {
-  if (key === "seconds") return m.timing?.all.mean;
-  if (key === "estimate") {
-    const t = m.timing?.all;
-    const total = t && estimate(t, rates.get(m));
-    return total == null ? null : total/t.n;
-  }
+  if (key === "seconds") return m.elapsed?.adjusted_seconds_per_task;
+  if (key === "estimate") return m.timing?.all.estimated_usd_per_task;
   return m.metrics[key];
 }
 
@@ -54,13 +50,9 @@ function leaderboard() {
   const rows = sorted.map((m, i) => {
     const cells = columns.map(([,key]) => {
       const v = value(m, key);
-      if (key === "estimate" && m.timing) {
-        const label = v == null ? "Set rates" : "$" + v.toFixed(4);
-        return '<td><a class="rate" href="#cost" data-model="' + models.indexOf(m) +
-          '" aria-label="' + label + ' for ' + m.name + '">' + label + '</a></td>';
-      }
       if (v == null) return '<td class="missing" aria-label="Unavailable">—</td>';
-      if (key === "seconds") return "<td>" + v.toFixed(1) + "</td>";
+      if (key === "estimate") return '<td><a class="rate" href="#cost">$' + v.toFixed(4) + '</a></td>';
+      if (key === "seconds") return '<td><a class="rate" href="#efficiency">' + v.toFixed(1) + '</a></td>';
       if (key === "CorrectV %") return '<td><span class="bar"><i style="width:' +
         v + '%"></i></span><strong>' + pct(v) + "</strong></td>";
       if (key === "VIscore") {
@@ -76,7 +68,7 @@ function leaderboard() {
   }).join("");
   $("#scores").innerHTML = table(head, rows);
   $("#score-note").textContent = columns === scoreColumns ?
-    "Time and estimated cost are per generation task, including checks. Set your own rates to estimate cost. A dash means unavailable." :
+    "Time includes generation and final execution, excluding documented stalls. Cost uses standard API rates for generation only. Both averages use 144 tasks. A dash means unavailable." :
     "VisFail means the code ran but did not produce exactly one plot. Crash includes missing plot submissions. For published references, Crash is 100% minus Visualization no error; the original percentages may not sum to 100%.";
 }
 
@@ -117,38 +109,43 @@ function domains() {
     " Domain labels follow the source notebooks. Small samples make these comparisons exploratory.";
 }
 
-const moneyFields = ["uncached", "cached", "output"];
-const rates = new Map();
-function estimate(t, prices) {
-  if (!prices || prices.some(p => p === "" || !Number.isFinite(+p) || +p < 0)) return null;
-  const total = moneyFields.reduce((sum, k, i) => sum + t[k] * prices[i], 0)/1e6;
-  return Number.isFinite(total) ? total : null;
+function duration(seconds) {
+  const minutes = Math.round(seconds / 60);
+  return Math.floor(minutes / 60) + "h " + String(minutes % 60).padStart(2, "0") + "m";
 }
 
-function cost() {
-  const model = models[$("#model").selectedIndex];
-  const t = model.timing[$("#stage").value];
-  $("#usage").textContent = "Average tokens per task: " + fmt(t.uncached/t.n) + " uncached input · " +
-    fmt(t.cached/t.n) + " cached input · " + fmt(t.output/t.n) + " output.";
-  const inputs = moneyFields.map(k => $("#" + k));
-  rates.set(model, inputs.map(input => input.value));
-  const total = estimate(t, rates.get(model));
-  $("#price").textContent = total != null ?
-    "$" + (total/t.n).toFixed(4) + " per task · $" + total.toFixed(2) + " for " + t.n + " tasks (estimated generation cost)" :
-    "Enter all three non-negative rates to estimate cost.";
+function breakdown(id, headings, rows) {
+  const head = headings.map(h => '<th scope="col">' + h + '</th>').join("");
+  $(id).innerHTML = table(head, rows.map(([m, ...cells]) =>
+    '<tr><th scope="row">' + modelName(m) + '</th><td>' + cells.join("</td><td>") + '</td></tr>'
+  ).join(""));
+}
+
+function runTotals() {
+  breakdown("#elapsed", ["Generation", "Execution", "Adjusted total", "Excluded waits", "Wall time", "Avg s/task"],
+    models.filter(m => m.elapsed).map(m => {
+      const t = m.elapsed;
+      return [m, duration(t.generation_seconds), duration(t.execution_seconds),
+        duration(t.adjusted_seconds), duration(t.harness_wait_seconds + t.reference_wait_seconds),
+        duration(t.total_seconds), t.adjusted_seconds_per_task.toFixed(1)];
+    }));
+  breakdown("#prices", ["Input", "Cache hit", "Output", "Est. $/task", "Est. run total", "Rates checked"],
+    models.filter(m => m.pricing).map(m => {
+      const t = m.timing.all, prices = m.pricing.usd_per_million;
+      return [m, ...[prices.uncached, prices.cached, prices.output].map(n => "$" + n.toFixed(2)),
+        "$" + t.estimated_usd_per_task.toFixed(4), "$" + t.estimated_usd.toFixed(2),
+        '<a href="' + m.pricing.source + '">' + m.pricing.as_of + " ↗</a>"];
+    }));
 }
 
 function efficiency() {
-  const headings = ["Median", "P90", "Mean", "Output tokens", "Requests", "Checks", "Missing"];
-  const head = headings.map(h => '<th scope="col">' + h + '</th>').join("");
-  const rows = models.map(m => {
-    const t = m.timing[$("#stage").value];
-    const cells = [t.median.toFixed(1)+" s",t.p90.toFixed(1)+" s",t.mean.toFixed(1)+" s",
-      fmt(t.output/t.n),(t.requests/t.n).toFixed(1),(t.checks/t.n).toFixed(2),t.missing+"/"+t.n];
-    return '<tr><th scope="row">' + modelName(m) + '</th><td>' + cells.join("</td><td>") + '</td></tr>';
-  }).join("");
-  $("#speed").innerHTML = table(head, rows);
-  cost();
+  breakdown("#speed", ["Median", "P90", "Mean", "Output tokens", "Requests", "Checks", "Missing", "Est. $/task"],
+    models.map(m => {
+      const t = m.timing[$("#stage").value];
+      return [m, t.median.toFixed(1)+" s",t.p90.toFixed(1)+" s",t.mean.toFixed(1)+" s",
+        fmt(t.output/t.n),(t.requests/t.n).toFixed(1),(t.checks/t.n).toFixed(2),t.missing+"/"+t.n,
+        t.estimated_usd_per_task == null ? "—" : "$" + t.estimated_usd_per_task.toFixed(4)];
+    }));
 }
 
 async function start() {
@@ -157,13 +154,7 @@ async function start() {
   results = await response.json();
   models = results.filter(m => m.timing && m.domains);
   $("#suite").onchange = leaderboard;
-  models.forEach((m,i) => $("#model").add(new Option(m.name + " " + m.effort, i)));
-  $("#model").onchange = () => {
-    const saved = rates.get(models[$("#model").selectedIndex]) || [];
-    moneyFields.forEach((k,i) => $("#" + k).value = saved[i] ?? "");
-    cost();
-  };
-  moneyFields.forEach(k => $("#" + k).oninput = () => { cost(); leaderboard(); });
+  runTotals();
   $("#stage").onchange = efficiency;
   $("#metric").onchange = domains;
   const scores = $("#scores");
@@ -187,15 +178,6 @@ async function start() {
     if (link && e.detail && (e.pointerType === "touch" || matchMedia("(hover: none)").matches) && activeRun !== link) {
       e.preventDefault();
       showInfo(link, true);
-      return;
-    }
-    if (e.target.matches(".rate")) {
-      $("#cost").open = true;
-      $("#stage").value = "all";
-      $("#model").selectedIndex = +e.target.dataset.model;
-      $("#model").onchange();
-      efficiency();
-      $("#uncached").focus({preventScroll:true});
       return;
     }
     if (!e.target.matches("thead button")) return;

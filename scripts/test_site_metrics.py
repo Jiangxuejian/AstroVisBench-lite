@@ -6,6 +6,34 @@ from build_site_metrics import ROOT, historical_scores, read
 
 
 class SiteMetricsTests(unittest.TestCase):
+    def test_adjusted_end_to_end_time(self):
+        for row in read(ROOT / "site/metrics.json"):
+            if "timing" not in row:
+                self.assertNotIn("elapsed", row)
+                continue
+            t = row["elapsed"]
+            self.assertGreaterEqual(t["generation_seconds"], t["active_generation_seconds"])
+            self.assertGreater(t["execution_seconds"], 0)
+            self.assertAlmostEqual(t["total_seconds"] - t["harness_wait_seconds"]
+                                   - t["reference_wait_seconds"], t["adjusted_seconds"], delta=.002)
+            self.assertAlmostEqual(t["generation_seconds"] + t["execution_seconds"],
+                                   t["adjusted_seconds"], delta=.002)
+            self.assertAlmostEqual(t["adjusted_seconds"]/144, t["adjusted_seconds_per_task"], delta=.001)
+
+    def test_standard_api_estimates(self):
+        for row in read(ROOT / "site/metrics.json"):
+            if "timing" not in row:
+                self.assertNotIn("pricing", row)
+                continue
+            rates = row["pricing"]["usd_per_million"]
+            self.assertEqual(set(rates), {"uncached", "cached", "output"})
+            for t in row["timing"].values():
+                total = sum(t[k] * rate for k, rate in rates.items()) / 1e6
+                self.assertAlmostEqual(total, t["estimated_usd"])
+                self.assertAlmostEqual(total / t["n"], t["estimated_usd_per_task"])
+            splits = sum(row["timing"][s]["estimated_usd"] for s in ("processing", "visualization"))
+            self.assertAlmostEqual(splits, row["timing"]["all"]["estimated_usd"])
+
     def test_kimi_pro_uses_claude_code(self):
         rows = read(ROOT / "site/metrics.json")
         kimi, = [row for row in rows if row["name"] == "Kimi K3.1 Pro"]

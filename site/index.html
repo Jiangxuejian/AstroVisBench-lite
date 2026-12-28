@@ -55,24 +55,25 @@
       <p class="note" id="domain-note"></p>
     </section>
     <section id="efficiency">
-      <div class="heading"><h2>Generation efficiency</h2>
+      <div class="heading"><h2>Time per task</h2></div>
+      <p class="sub">Wall time runs from the first generation stage through final execution, before judging. The leaderboard divides adjusted time by all 144 tasks, including failures.</p>
+      <div class="frame" tabindex="0" role="region" aria-label="Generation and execution times"><table id="elapsed"></table></div>
+      <p class="note">We subtract only documented waits for harness approval or a blocked reference. Model calls, checks, restarts and reference execution still count. Times are rounded to the nearest minute.</p>
+    </section>
+    <section id="cost">
+      <div class="heading"><h2>Estimated API cost</h2></div>
+      <p class="sub">Standard USD rates per million tokens applied to recorded generation usage. Select a date to see the provider’s prices.</p>
+      <div class="frame" tabindex="0" role="region" aria-label="API prices and estimated generation costs"><table id="prices"></table></div>
+      <p class="note">Estimates use uncached input, cache hits and output, including reasoning tokens. They exclude execution compute and judging. These are API equivalents, not subscription charges or invoices.</p>
+    </section>
+    <section id="generation">
+      <div class="heading"><h2>Active generation by stage</h2>
         <select id="stage" aria-label="Generation stage"><option value="all">All 144 tasks</option><option value="processing">72 processing tasks</option><option value="visualization">72 visualization tasks</option></select>
       </div>
-      <p class="sub">Lite-72 v2.1 · Active time per task, including tool use and candidate checks. Shorter times can reflect early failures.</p>
+      <p class="sub">Active generation only, including tool use and candidate checks. Shorter times can reflect early failures.</p>
       <div class="frame" tabindex="0" role="region" aria-label="Efficiency by model"><table id="speed"></table></div>
       <p class="note">P90 is the time by which 90% of tasks stopped. Tokens, model requests and candidate checks are averages per task, including missing submissions. Final execution and judging are excluded.</p>
       <p class="note">A missing submission is not an execution crash. The logs show tool-validation stops for Sol and both tool-validation and token-limit stops for Luna.</p>
-      <details id="cost" open>
-        <summary>Estimate cost per task</summary>
-        <p>No invoices were recorded. Enter USD rates per million tokens. The <a href="#leaderboard">leaderboard</a> shows the estimate across all 144 tasks. Rates stay in this tab.</p>
-        <div class="fields">
-          <label>Model<select id="model"></select></label>
-          <label>Uncached input<input id="uncached" type="number" min="0" step="any" placeholder="$/M"></label>
-          <label>Cached input<input id="cached" type="number" min="0" step="any" placeholder="$/M"></label>
-          <label>Output<input id="output" type="number" min="0" step="any" placeholder="$/M"></label>
-        </div>
-        <p id="usage"></p><output id="price" aria-live="polite"></output>
-      </details>
     </section>
     <section id="methods">
       <div class="heading"><h2>How to read the results</h2></div>
