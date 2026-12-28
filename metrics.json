@@ -194,6 +194,103 @@
     "workflows": 72
   },
   {
+    "date": "2026-12-28",
+    "domains": {
+      "Cosmology and large-scale structure": {
+        "correct": 3,
+        "plotted": 12,
+        "processed": 8
+      },
+      "Image processing": {
+        "correct": 9,
+        "plotted": 11,
+        "processed": 10
+      },
+      "Photometry": {
+        "correct": 12,
+        "plotted": 12,
+        "processed": 6
+      },
+      "Simulation and modeling": {
+        "correct": 9,
+        "plotted": 10,
+        "processed": 10
+      },
+      "Spectroscopy": {
+        "correct": 9,
+        "plotted": 12,
+        "processed": 12
+      },
+      "Time-series analysis": {
+        "correct": 18,
+        "plotted": 12,
+        "processed": 8
+      }
+    },
+    "effort": "High",
+    "eligible": 45,
+    "metrics": {
+      "CorrectV %": 27.77777777777778,
+      "Crash %": 4.166666666666667,
+      "MaE %": 35.648148148148145,
+      "MiE %": 25.462962962962962,
+      "Processing No Error %": 75.0,
+      "VIscore": 0.6011111111111112,
+      "VisFail %": 6.944444444444445,
+      "Visualization No Error %": 95.83333333333333
+    },
+    "name": "Kimi K3.1 Pro",
+    "source": "docs/leaderboards/lite72-v2.1/scores-kimi-k31-pro-high.json",
+    "suite": "Lite-72 v2.1",
+    "timing": {
+      "all": {
+        "cached": 2958458,
+        "checks": 211,
+        "mean": 84.364,
+        "median": 63.94,
+        "missing": 0,
+        "n": 144,
+        "output": 369720,
+        "p90": 160.476,
+        "requests": 1241,
+        "uncached": 786262
+      },
+      "processing": {
+        "cached": 1626683,
+        "checks": 120,
+        "mean": 97.489,
+        "median": 84.756,
+        "missing": 0,
+        "n": 72,
+        "output": 241983,
+        "p90": 183.36,
+        "requests": 664,
+        "uncached": 425952
+      },
+      "visualization": {
+        "cached": 1331775,
+        "checks": 91,
+        "mean": 71.24,
+        "median": 55.209,
+        "missing": 0,
+        "n": 72,
+        "output": 127737,
+        "p90": 115.323,
+        "requests": 577,
+        "uncached": 360310
+      }
+    },
+    "track": "Claude Code \u00b7 T1",
+    "trials": {
+      "Crash": 9,
+      "Major Error": 77,
+      "Minor Error": 55,
+      "No Error": 60,
+      "VisFail": 15
+    },
+    "workflows": 72
+  },
+  {
     "date": "2026-12-27",
     "domains": {
       "Cosmology and large-scale structure": {
