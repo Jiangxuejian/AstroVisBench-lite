@@ -1,0 +1,108 @@
+"""Build only public aggregates. Run: python scripts/build_site_metrics.py /path/to/private/runs"""
+import argparse
+from collections import Counter, defaultdict
+from hashlib import sha256
+import json
+from math import ceil, isclose
+from pathlib import Path
+from statistics import mean, median
+
+ROOT = Path(__file__).resolve().parents[1]
+SCORES = ROOT / "docs/leaderboards/lite72-v2.1"
+MODELS = {
+    "scores.json": "GPT-6.3 Astra",
+    "scores-sol-high.json": "GPT-6.2 Sol",
+    "scores-luna-max.json": "GPT-6 Luna",
+}
+
+
+def read(path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def aggregate(runs, filename, name):
+    score = read(SCORES / filename)
+    folder = runs / score["run_id"]
+    judge = folder / "judge-gpt63-astra-xhigh"
+    summary = judge / "score_summary.json"
+    require(sha256(summary.read_bytes()).hexdigest() == score["score_summary_sha256"]
+            and read(summary)["metrics"] == score["metrics"], "Score mismatch")
+    manifest = read(folder / "run_manifest.json")
+    require(manifest["selection_sha256"] == score["sealed_selection_sha256"]
+            and manifest["execution"]["executed_sha256"] == score["executed_sha256"],
+            "Wrong selection or run")
+    tasks = read(folder / "suite_manifest.json")["tasks"]
+    domains = {t["uid"]: t["domain"] for t in tasks}
+    require(len(domains) == 72 and sorted(Counter(domains.values()).values()) == [12]*6,
+            "Unexpected domain coverage")
+    ledger = read(folder / "stage_ledger.json")
+    stages = {(uid, stage) for uid in domains for stage in ("processing", "visualization")}
+    require(len(ledger) == 144 and {(x["uid"], x["stage"]) for x in ledger} == stages,
+            "Incomplete stage ledger")
+    usage = defaultdict(Counter)
+    with (folder / "generation_events.jsonl").open(encoding="utf-8") as stream:
+        for event in map(json.loads, stream):
+            if event["type"] != "route_verified":
+                continue
+            entry = usage[event["uid"], event["stage"]]
+            u = event["usage"]
+            cached = u["input_tokens_details"]["cached_tokens"]
+            require(0 <= cached <= u["input_tokens"], "Invalid cache accounting")
+            entry.update(requests=1, uncached=u["input_tokens"] - cached,
+                         cached=cached, output=u["output_tokens"])
+    require(set(usage) <= stages, "Unexpected model events")
+    for x in ledger:
+        u = usage[x["uid"], x["stage"]]
+        require(u["output"] == x["output_tokens"] and u["requests"] == x["model_requests"],
+                "Incomplete token accounting")
+
+    def timing(rows):
+        times = sorted(x["elapsed_seconds"] for x in rows)
+        tokens = sum((usage[x["uid"], x["stage"]] for x in rows), Counter())
+        return dict(n=len(rows), missing=sum(x["status"] == "missing" for x in rows),
+                    median=round(median(times), 3), p90=round(times[ceil(.9*len(rows))-1], 3),
+                    mean=round(mean(times), 3), checks=sum(x["candidate_checks"] for x in rows),
+                    **tokens)
+
+    groups = {s: timing([x for x in ledger if x["stage"] == s])
+              for s in ("processing", "visualization")}
+    groups["all"] = timing(ledger)
+    records = read(judge / "gpt63_astra_xhigh_judged.json")
+    require(len(records) == 72 and {x["uid"] for x in records} == set(domains),
+            "Incomplete judgments")
+    counts = Counter()
+    breakdown = defaultdict(Counter)
+    vi = []
+    for x in records:
+        trials = x["visualization_llm_eval_trials"]
+        require([t["trial"] for t in trials] == [1, 2, 3], "Missing trial")
+        labels = Counter(t["errors"] for t in trials)
+        counts.update(labels)
+        p = x["processing_test"]
+        if p["pro_success"] and p["vi_unweighted"] is not None:
+            vi.append(p["vi_unweighted"])
+        breakdown[domains[x["uid"]]].update(
+            processed=int(p["pro_success"]), plotted=int(x["visualization_test"]["vis_success"]),
+            correct=labels["No Error"])
+    require(counts == Counter(score["trial_counts"]) and len(vi) == score["counts"]["vi_eligible"]
+            and isclose(mean(vi), score["metrics"]["VIscore"]), "Score breakdown mismatch")
+    for key, count in [("processed", "processing_no_error"), ("plotted", "visualization_no_error")]:
+        require(sum(d[key] for d in breakdown.values()) == score["counts"][count], count)
+    return dict(name=name, effort=score["model"]["reasoning_effort"].title(),
+                source=filename, metrics=score["metrics"], trials=score["trial_counts"],
+                eligible=len(vi), timing=groups, domains=breakdown,
+                date=score["finished_utc"][:10])
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("runs", type=Path)
+    args = parser.parse_args()
+    models = [aggregate(args.runs, f, name) for f, name in MODELS.items()]
+    (ROOT / "site/metrics.json").write_text(
+        json.dumps(models, indent=2, sort_keys=True) + "\n", encoding="utf-8")

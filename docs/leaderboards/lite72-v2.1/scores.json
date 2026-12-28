@@ -5,7 +5,7 @@
   "model": {"requested_id": "gpt-6.3-astra", "returned_id": "gpt-6.3-astra", "reasoning_effort": "high", "immutable_revision": "not disclosed"},
   "harness": {"name": "Codex CLI + strict-t1-20261127", "version": "0.177.4", "adapter_revision": "strict-t1-frozen-first-v21.1", "adapter_sha256": "3754fcbc52c76515dcd8029f3c7be1c8671709b86ab3938a092c47348a8fb91f"},
   "t1_protocol": {"id": "astrovis-t1-20261127", "sha256": "431f8c3debe531f85a9c045b92f876d1300a8b42ab7448aa2d40925cdbd0d80b"},
-  "sealed_selection_sha256": "7290370331b4cc502da7af511c35a134dd148cb2ec704d8f97aba896d4d2",
+  "sealed_selection_sha256": "7290370331b4cc502da7af511c35a134dd148cb2ec46cb704d8f97aba896d4d2",
   "executor_sha256": "2965b529fe74db1a4de9ea49955b324e91e80abbf5eb13c19ac59722fc2e2d89",
   "executed_sha256": "64cc6a258386c4c1b18ca029286ecb0c530da4cbdffc962e8f27888d494b7d1e",
   "score_summary_sha256": "594379da13f6e96fa3d472627a261d0d7168b5228a094ba6e6097c5162483a9a",

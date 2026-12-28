@@ -13,6 +13,10 @@ the official leaderboard.
 
 ## Latest results — Lite-72 frozen-first v2.1
 
+[Interactive leaderboard](https://jiangxuejian.github.io/AstroVisBench-lite/) ·
+[Astronomy domains](https://jiangxuejian.github.io/AstroVisBench-lite/#domains) ·
+[Task time and cost estimates](https://jiangxuejian.github.io/AstroVisBench-lite/#efficiency)
+
 | Model + Codex (T1) | Processing No Error | VIscore | Visualization No Error | CorrectV |
 | --- | ---: | ---: | ---: | ---: |
 | GPT-6.3 Astra High | 86.11% | 0.6933 | 100.00% | 41.20% |
