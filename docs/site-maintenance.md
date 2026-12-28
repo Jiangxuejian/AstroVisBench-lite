@@ -1,8 +1,8 @@
-# Updating the Lite-72 v2.1 site
+# Updating the AstroVisBench Lite site
 
 The [public site](https://jiangxuejian.github.io/AstroVisBench-lite/) is plain HTML, CSS and JavaScript. GitHub Pages serves the root of `gh-pages`, which contains only the contents of `site/`.
 
-1. Add the public score record in `docs/leaderboards/lite72-v2.1/` and register its filename and label in `scripts/build_site_metrics.py`. Use this exporter only for the same T1 protocol, CLI, selection, six notebook families and three-trial Astra xhigh judge. Review the comparison notes and dates with each release.
+1. For a new v2.1 Codex T1 run, add its public score record in `docs/leaderboards/lite72-v2.1/` and register its filename and label in `scripts/build_site_metrics.py`. The detailed exporter expects the same CLI, selection, six notebook families and three-trial Astra xhigh judge. The historical importer reads the active and archived rows of `docs/data/leaderboard.json` plus the v1 subset in `qwen38-audit.json`. It does not infer timing, cost or domain data for historical rows.
 2. With the private runs on local disk, run `python scripts/build_site_metrics.py /path/to/runs`. It checks the score summary, execution fingerprint, trial counts, task coverage and token ledger before writing `site/metrics.json`. Never copy individual tasks, credentials, prompts or logs into the site.
 3. Preview with `python -m http.server 8496 --bind 127.0.0.1 --directory site`. Review the aggregates, desktop and mobile layouts, and calculator. Commit the reviewed changes to main, push main, then use `git subtree push --prefix site origin gh-pages` from a full checkout. Never force-push if the branch has moved.
 

@@ -9,6 +9,12 @@ from statistics import mean, median
 
 ROOT = Path(__file__).resolve().parents[1]
 SCORES = ROOT / "docs/leaderboards/lite72-v2.1"
+DATA = ROOT / "docs/data"
+HISTORY_KEYS = {
+    "Processing No Error %": "processing_no_error", "VIscore": "vi_score",
+    "Visualization No Error %": "visualization_no_error", "CorrectV %": "correct_v",
+    "VisFail %": "vis_fail", "MiE %": "minor", "MaE %": "major",
+}
 MODELS = {
     "scores.json": "GPT-6.3 Astra",
     "scores-sol-high.json": "GPT-6.2 Sol",
@@ -23,6 +29,53 @@ def read(path):
 def require(condition, message):
     if not condition:
         raise ValueError(message)
+
+
+def historical_scores():
+    """Include both active and archived scores, without duplicating dated views."""
+    board = read(DATA / "leaderboard.json")
+    rows = board["rows"] + board["archived_rows"]
+    qwen = read(DATA / "qwen38-audit.json")
+    require(qwen["selection_sha256"] == sha256((DATA / "lite72-candidate-v1.json").read_bytes()).hexdigest()
+            and qwen["lite_candidate"]["n"] == 72, "Wrong Qwen Lite selection")
+    # The original v1 comparison was a projection of the Full-432 run.
+    rows.append(dict(qwen["lite_candidate"], id="qwen-v1", audit="data/qwen38-audit.json",
+                     label="Qwen3.8-27B Q4_K_M", source="independent-local"))
+    require(len({r["id"] for r in rows}) == len(rows), "Duplicate historical row")
+    agents = {
+        "gpt6-lite72-v2-selection": ("Lite-72 v2", "GPT-6 Astra Medium", "Codex · T1"),
+        "claude-k3-lite72-v2-selection": ("Lite-72 v2", "Kimi K3", "Claude Code · T1"),
+        "codex-qwen38-lite72-v2-selection-recovery":
+            ("Lite-72 v2", "Qwen3.8-27B Q4_K_M", "Codex · Recovery"),
+        "claude-code-k3-lite72": ("Lite-72 v1", "Kimi K3", "Claude Code · T1"),
+        "qwen-v1": ("Lite-72 v1", "Qwen3.8-27B Q4_K_M", "No tools · Full subset"),
+    }
+    for row in rows:
+        reference = row["source"] == "published-reference"
+        if row["id"] in agents:
+            suite, name, track = agents[row["id"]]
+        else:
+            require(reference or row.get("suite") == "Full-432", "Unmapped suite")
+            suite, name = "Full-432", row.get("table_label", row["label"])
+            track = "Published" if reference else "No tools"
+        metrics = {key: row[column] for key, column in HISTORY_KEYS.items()}
+        eligible = None
+        if reference:
+            # Upstream reports visualization success, not a separate crash field.
+            metrics["Crash %"] = round(100 - row["visualization_no_error"], 1)
+        else:
+            audit = read(ROOT / "docs" / row["audit"])
+            if "full" in audit:
+                values = audit["lite_candidate" if row["id"] == "qwen-v1" else "full"]
+                eligible = values["vi_eligible_n"]
+            else:
+                values = audit["metrics"]
+                eligible = values["vi_eligible_workflows"]
+            require(all(isclose(values[k], row[k]) for k in HISTORY_KEYS.values()), row["id"])
+            metrics["Crash %"] = values["crash"]
+        yield dict(name=name, suite=suite, track=track, metrics=metrics, eligible=eligible,
+                   workflows=432 if suite == "Full-432" else 72,
+                   source="docs/" + row.get("audit", "data/leaderboard.json"))
 
 
 def aggregate(runs, filename, name):
@@ -94,7 +147,9 @@ def aggregate(runs, filename, name):
     for key, count in [("processed", "processing_no_error"), ("plotted", "visualization_no_error")]:
         require(sum(d[key] for d in breakdown.values()) == score["counts"][count], count)
     return dict(name=name, effort=score["model"]["reasoning_effort"].title(),
-                source=filename, metrics=score["metrics"], trials=score["trial_counts"],
+                suite="Lite-72 v2.1", track="Codex · T1", workflows=72,
+                source=str((SCORES / filename).relative_to(ROOT)), metrics=score["metrics"],
+                trials=score["trial_counts"],
                 eligible=len(vi), timing=groups, domains=breakdown,
                 date=score["finished_utc"][:10])
 
@@ -104,5 +159,6 @@ if __name__ == "__main__":
     parser.add_argument("runs", type=Path)
     args = parser.parse_args()
     models = [aggregate(args.runs, f, name) for f, name in MODELS.items()]
+    models.extend(historical_scores())
     (ROOT / "site/metrics.json").write_text(
         json.dumps(models, indent=2, sort_keys=True) + "\n", encoding="utf-8")
