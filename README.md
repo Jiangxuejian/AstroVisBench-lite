@@ -17,11 +17,12 @@ the official leaderboard.
 [Astronomy domains](https://jiangxuejian.github.io/AstroVisBench-lite/#domains) ·
 [Task time and cost estimates](https://jiangxuejian.github.io/AstroVisBench-lite/#efficiency)
 
-| Model + Codex (T1) | Processing No Error | VIscore | Visualization No Error | CorrectV |
+| Model + harness (T1) | Processing No Error | VIscore | Visualization No Error | CorrectV |
 | --- | ---: | ---: | ---: | ---: |
-| GPT-6.3 Astra High | 86.11% | 0.6933 | 100.00% | 41.20% |
-| GPT-6.2 Sol High | 75.00% | 0.6715 | 98.61% | 35.19% |
-| GPT-6 Luna Max | 50.00% | 0.6593 | 88.89% | 20.83% |
+| GPT-6.3 Astra High + Codex | 86.11% | 0.6933 | 100.00% | 41.20% |
+| GPT-6.2 Sol High + Codex | 75.00% | 0.6715 | 98.61% | 35.19% |
+| Kimi K3.1 Pro High + Claude Code | 75.00% | 0.6011 | 95.83% | 27.78% |
+| GPT-6 Luna Max + Codex | 50.00% | 0.6593 | 88.89% | 20.83% |
 
 [Full v2.1 scores and judge details](docs/leaderboards/lite72-v2.1/README.md).
 

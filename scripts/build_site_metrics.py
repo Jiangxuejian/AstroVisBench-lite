@@ -18,6 +18,7 @@ HISTORY_KEYS = {
 MODELS = {
     "scores.json": "GPT-6.3 Astra",
     "scores-sol-high.json": "GPT-6.2 Sol",
+    "scores-kimi-k31-pro-high.json": "Kimi K3.1 Pro",
     "scores-luna-max.json": "GPT-6 Luna",
 }
 
@@ -78,6 +79,22 @@ def historical_scores():
                    source="docs/" + row.get("audit", "data/leaderboard.json"))
 
 
+def messages_usage(folder, event):
+    """Read only the final Messages usage (cache reads are separate from input)."""
+    path = (folder / event["evidence_ref"]).resolve()
+    require(path.is_relative_to((folder / "private/states").resolve()), "Invalid response path")
+    body = path.read_bytes()
+    require(sha256(body).hexdigest() == event["response_sha256"], "Response hash mismatch")
+    for line in reversed(body.splitlines()):
+        if line.startswith(b"data:") and b'"usage"' in line:
+            message = json.loads(line[5:])
+            if message.get("type") == "message_delta":
+                u = message["usage"]
+                require(u["cache_creation_input_tokens"] == 0, "Cache writes need a separate rate")
+                return u["input_tokens"], u["cache_read_input_tokens"], u["output_tokens"]
+    raise ValueError("Missing Messages token usage")
+
+
 def aggregate(runs, filename, name):
     score = read(SCORES / filename)
     folder = runs / score["run_id"]
@@ -86,6 +103,9 @@ def aggregate(runs, filename, name):
     require(sha256(summary.read_bytes()).hexdigest() == score["score_summary_sha256"]
             and read(summary)["metrics"] == score["metrics"], "Score mismatch")
     manifest = read(folder / "run_manifest.json")
+    claude = manifest["harness"]["name"] == "Claude Code + strict T1"
+    require(manifest["harness"]["adapter_sha256"] == score["harness"]["adapter_sha256"],
+            "Harness mismatch")
     require(manifest["selection_sha256"] == score["sealed_selection_sha256"]
             and manifest["execution"]["executed_sha256"] == score["executed_sha256"],
             "Wrong selection or run")
@@ -103,11 +123,15 @@ def aggregate(runs, filename, name):
             if event["type"] != "route_verified":
                 continue
             entry = usage[event["uid"], event["stage"]]
-            u = event["usage"]
-            cached = u["input_tokens_details"]["cached_tokens"]
-            require(0 <= cached <= u["input_tokens"], "Invalid cache accounting")
-            entry.update(requests=1, uncached=u["input_tokens"] - cached,
-                         cached=cached, output=u["output_tokens"])
+            if claude:
+                require(event["model_returned"] == score["model"]["returned_id"], "Model mismatch")
+                uncached, cached, output = messages_usage(folder, event)
+            else:
+                u = event["usage"]
+                cached = u["input_tokens_details"]["cached_tokens"]
+                uncached, output = u["input_tokens"] - cached, u["output_tokens"]
+            require(min(uncached, cached, output) >= 0, "Invalid token accounting")
+            entry.update(requests=1, uncached=uncached, cached=cached, output=output)
     require(set(usage) <= stages, "Unexpected model events")
     for x in ledger:
         u = usage[x["uid"], x["stage"]]
@@ -147,7 +171,8 @@ def aggregate(runs, filename, name):
     for key, count in [("processed", "processing_no_error"), ("plotted", "visualization_no_error")]:
         require(sum(d[key] for d in breakdown.values()) == score["counts"][count], count)
     return dict(name=name, effort=score["model"]["reasoning_effort"].title(),
-                suite="Lite-72 v2.1", track="Codex · T1", workflows=72,
+                suite="Lite-72 v2.1", track="Claude Code · T1" if claude else "Codex · T1",
+                workflows=72,
                 source=str((SCORES / filename).relative_to(ROOT)), metrics=score["metrics"],
                 trials=score["trial_counts"],
                 eligible=len(vi), timing=groups, domains=breakdown,

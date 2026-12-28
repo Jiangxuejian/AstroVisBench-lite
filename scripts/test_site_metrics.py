@@ -6,6 +6,16 @@ from build_site_metrics import ROOT, historical_scores, read
 
 
 class SiteMetricsTests(unittest.TestCase):
+    def test_kimi_pro_uses_claude_code(self):
+        rows = read(ROOT / "site/metrics.json")
+        kimi, = [row for row in rows if row["name"] == "Kimi K3.1 Pro"]
+        self.assertEqual((kimi["suite"], kimi["track"]), ("Lite-72 v2.1", "Claude Code · T1"))
+        self.assertEqual(sum(kimi["trials"].values()), 216)
+        self.assertEqual(sum(d["correct"] for d in kimi["domains"].values()), 60)
+        for key in ("requests", "output", "cached", "uncached", "checks", "missing"):
+            self.assertEqual(kimi["timing"]["all"][key],
+                             sum(kimi["timing"][s][key] for s in ("processing", "visualization")))
+
     def test_historical_coverage(self):
         rows = list(historical_scores())
         self.assertEqual(Counter(r["suite"] for r in rows),
