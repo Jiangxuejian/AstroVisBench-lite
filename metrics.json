@@ -604,24 +604,6 @@
     "workflows": 432
   },
   {
-    "eligible": 19,
-    "metrics": {
-      "CorrectV %": 6.944444444444445,
-      "Crash %": 45.833333333333336,
-      "MaE %": 28.24074074074074,
-      "MiE %": 9.25925925925926,
-      "Processing No Error %": 34.72222222222222,
-      "VIscore": 0.5789473684210527,
-      "VisFail %": 9.722222222222221,
-      "Visualization No Error %": 54.166666666666664
-    },
-    "name": "Qwen3.8-27B Q4_K_M",
-    "source": "docs/data/codex-qwen38-v2-selection-recovery-audit.json",
-    "suite": "Lite-72 v2",
-    "track": "Codex \u00b7 Recovery",
-    "workflows": 72
-  },
-  {
     "eligible": 33,
     "metrics": {
       "CorrectV %": 18.51851851851852,
