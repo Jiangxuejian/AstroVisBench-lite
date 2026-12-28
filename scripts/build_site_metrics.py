@@ -46,12 +46,13 @@ def historical_scores():
     agents = {
         "gpt6-lite72-v2-selection": ("Lite-72 v2", "GPT-6 Astra Medium", "Codex · T1"),
         "claude-k3-lite72-v2-selection": ("Lite-72 v2", "Kimi K3", "Claude Code · T1"),
-        "codex-qwen38-lite72-v2-selection-recovery":
-            ("Lite-72 v2", "Qwen3.8-27B Q4_K_M", "Codex · Recovery"),
         "claude-code-k3-lite72": ("Lite-72 v1", "Kimi K3", "Claude Code · T1"),
         "qwen-v1": ("Lite-72 v1", "Qwen3.8-27B Q4_K_M", "No tools · Full subset"),
     }
     for row in rows:
+        # Keep the extra-attempt recovery run in the archive, not the live feed.
+        if row["id"] == "codex-qwen38-lite72-v2-selection-recovery":
+            continue
         reference = row["source"] == "published-reference"
         if row["id"] in agents:
             suite, name, track = agents[row["id"]]
