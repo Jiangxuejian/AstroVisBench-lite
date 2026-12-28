@@ -45,13 +45,12 @@ def historical_scores():
     require(len({r["id"] for r in rows}) == len(rows), "Duplicate historical row")
     agents = {
         "gpt6-lite72-v2-selection": ("Lite-72 v2", "GPT-6 Astra Medium", "Codex · T1"),
-        "claude-k3-lite72-v2-selection": ("Lite-72 v2", "Kimi K3", "Claude Code · T1"),
         "claude-code-k3-lite72": ("Lite-72 v1", "Kimi K3", "Claude Code · T1"),
         "qwen-v1": ("Lite-72 v1", "Qwen3.8-27B Q4_K_M", "No tools · Full subset"),
     }
     for row in rows:
-        # Keep the extra-attempt recovery run in the archive, not the live feed.
-        if row["id"] == "codex-qwen38-lite72-v2-selection-recovery":
+        # These two historical v2 rows remain in the archive only.
+        if row["id"] in {"codex-qwen38-lite72-v2-selection-recovery", "claude-k3-lite72-v2-selection"}:
             continue
         reference = row["source"] == "published-reference"
         if row["id"] in agents:

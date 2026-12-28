@@ -406,24 +406,6 @@
     "workflows": 72
   },
   {
-    "eligible": 33,
-    "metrics": {
-      "CorrectV %": 17.59259259259259,
-      "Crash %": 13.88888888888889,
-      "MaE %": 34.25925925925926,
-      "MiE %": 21.75925925925926,
-      "Processing No Error %": 61.111111111111114,
-      "VIscore": 0.6161616161616161,
-      "VisFail %": 12.5,
-      "Visualization No Error %": 86.11111111111111
-    },
-    "name": "Kimi K3",
-    "source": "docs/data/claude-k3-v2-selection-audit.json",
-    "suite": "Lite-72 v2",
-    "track": "Claude Code \u00b7 T1",
-    "workflows": 72
-  },
-  {
     "eligible": 113,
     "metrics": {
       "CorrectV %": 16.049382716049383,

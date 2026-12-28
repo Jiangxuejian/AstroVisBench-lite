@@ -19,10 +19,11 @@ class SiteMetricsTests(unittest.TestCase):
     def test_historical_coverage(self):
         rows = list(historical_scores())
         self.assertEqual(Counter(r["suite"] for r in rows),
-                         {"Full-432": 10, "Lite-72 v2": 2, "Lite-72 v1": 2})
+                         {"Full-432": 10, "Lite-72 v2": 1, "Lite-72 v1": 2})
         published = read(ROOT / "site/metrics.json")
-        self.assertCountEqual([r["suite"] for r in published if r["name"] == "Qwen3.8-27B Q4_K_M"],
-                              ["Full-432", "Lite-72 v1"])
+        for name in ("Qwen3.8-27B Q4_K_M", "Kimi K3"):
+            self.assertCountEqual([r["suite"] for r in published if r["name"] == name],
+                                  ["Full-432", "Lite-72 v1"])
         for r in rows:
             self.assertEqual(published.count(r), 1)
             self.assertNotIn("timing", r)
