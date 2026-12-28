@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Compare coding agents on astronomy data analysis and scientific plotting across 72 workflows.">
+  <title>AstroVisBench Lite · Astronomy agent leaderboard</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body id="top">
+<header><div class="wrap">
+  <a class="brand" href="#top"><svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true">
+    <circle cx="20" cy="20" r="13" fill="#4741cc"/><ellipse cx="20" cy="20" rx="21" ry="6.4" fill="none" stroke="#8880fc" stroke-width="2.3" transform="rotate(-30 20 20)"/>
+    <path d="M21 9l1.9 7.1L30 18l-7.1 1.9L21 27l-1.9-7.1L12 18l7.1-1.9Z" fill="white"/></svg>AstroVisBench <span>Lite</span></a>
+  <nav><a href="#leaderboard">Leaderboard</a><a href="#domains">Domains</a><a href="#efficiency">Efficiency</a><a href="#methods">Methods</a></nav>
+  <a class="github" href="https://github.com/Jiangxuejian/AstroVisBench-lite">GitHub ↗</a>
+</div></header>
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <canvas id="sky" aria-hidden="true"></canvas>
+      <div class="intro">
+        <div class="overline"><i></i> Independent evaluation &nbsp; / &nbsp; v2.1</div>
+        <h1>AstroVisBench <em>Lite</em></h1>
+        <p>How well do coding agents analyse astronomical data and turn it into scientifically correct plots?</p>
+        <div class="facts"><span>72 workflows</span><span>6 domains</span><span>144 tasks per model</span></div>
+      </div>
+    </div>
+  </section>
+  <noscript>Enable JavaScript for interactive results or <a href="https://github.com/Jiangxuejian/AstroVisBench-lite/blob/main/docs/leaderboards/lite72-v2.1/README.md">read the score table</a>.</noscript>
+  <p class="wrap" id="status" role="status">Loading results…</p>
+  <div class="wrap" id="content" hidden>
+    <section id="leaderboard">
+      <div class="heading"><h2>Leaderboard</h2><a class="download" href="metrics.json" download>↓ Results JSON</a></div>
+      <div class="controls">
+        <div class="switch" id="view"><button aria-pressed="true" value="score">Scores</button><button aria-pressed="false" value="errors">Plot errors</button></div>
+        <span class="meta">T1 &nbsp; / &nbsp; Codex CLI 0.177.4 &nbsp; / &nbsp; <time></time></span>
+      </div>
+      <div class="frame" tabindex="0" role="region" aria-label="Sortable model results"><table id="scores"></table></div>
+      <p id="score-note" class="note"></p>
+      <p class="note">Judge: GPT-6.3 Astra (xhigh), the same model family as the Astra solver. <a href="#methods">Comparison limits ↓</a></p>
+    </section>
+    <section id="domains">
+      <div class="heading"><h2>Performance by domain</h2>
+        <select id="metric" aria-label="Domain metric"><option value="correct">CorrectV</option><option value="processed">Processing no error</option><option value="plotted">Visualization no error</option></select>
+      </div>
+      <p class="sub">12 workflows per domain. Darker cells indicate higher scores.</p>
+      <div class="frame" tabindex="0" role="region" aria-label="Scores by domain"><table id="heat"></table></div>
+      <p class="note" id="domain-note"></p>
+    </section>
+    <section id="efficiency">
+      <div class="heading"><h2>Generation efficiency</h2>
+        <select id="stage" aria-label="Generation stage"><option value="all">All 144 tasks</option><option value="processing">72 processing tasks</option><option value="visualization">72 visualization tasks</option></select>
+      </div>
+      <p class="sub">Active time per task, including tool use and candidate checks. Shorter times can reflect early failures.</p>
+      <div class="frame" tabindex="0" role="region" aria-label="Efficiency by model"><table id="speed"></table></div>
+      <p class="note">P90 is the time by which 90% of tasks stopped. Tokens, model requests and candidate checks are averages per task, including missing submissions. Final execution and judging are excluded.</p>
+      <p class="note">A missing submission is not an execution crash. The logs show tool-validation stops for Sol and both tool-validation and token-limit stops for Luna.</p>
+      <details id="cost" open>
+        <summary>Estimate cost per task</summary>
+        <p>No invoices were recorded. Enter your own USD rates per million tokens for the selected model. Prices stay in this browser tab.</p>
+        <div class="fields">
+          <label>Model<select id="model"></select></label>
+          <label>Uncached input<input id="uncached" type="number" min="0" step="any" placeholder="$/M"></label>
+          <label>Cached input<input id="cached" type="number" min="0" step="any" placeholder="$/M"></label>
+          <label>Output<input id="output" type="number" min="0" step="any" placeholder="$/M"></label>
+        </div>
+        <p id="usage"></p><output id="price" aria-live="polite"></output>
+      </details>
+    </section>
+    <section id="methods">
+      <div class="heading"><h2>How to read the results</h2></div>
+      <div class="notes">
+        <article><h3>What counts as success?</h3><p>Each workflow pairs a processing task with a plotting task. No error means execution succeeded. VIscore measures agreement with reference data products only for eligible successful runs. It ranges from 0 to 1.</p></article>
+        <article><h3>How are plots judged?</h3><p>Every workflow contributes three outcomes. CorrectV is the share judged error-free out of 216, including automatic failures. These are repeated judgments of one output, not independent attempts.</p></article>
+        <article><h3>Are the runs comparable?</h3><p>All use the same T1 limits and selection. Astra shares its model alias with the judge. Luna used revised tool examples. Missing submissions count as failures only for the affected stage.</p></article>
+        <article><h3>What is frozen?</h3><p>71 workflows use frozen inputs. Task 219 uses live HCV v3 data. Task 264’s live check is optional. Historical evaluations use different selections or conditions and are reported separately.</p></article>
+      </div>
+      <div class="links">
+        <a href="https://github.com/Jiangxuejian/AstroVisBench-lite/blob/main/docs/leaderboards/lite72-v2.1/README.md">Run records ↗</a>
+        <a href="https://github.com/Jiangxuejian/AstroVisBench-lite/blob/main/docs/lite72-frozen-first-v2.1.md">Run Lite-72 ↗</a>
+        <a href="https://github.com/Jiangxuejian/AstroVisBench-lite/blob/main/docs/index.md">Historical results ↗</a>
+        <a href="https://astrovisbench.github.io/">Original AstroVisBench ↗</a>
+      </div>
+    </section>
+  </div>
+</main>
+<footer><div class="wrap">AstroVisBench Lite · Independent evaluation, not the official leaderboard.<a href="#top">Back to top ↑</a></div></footer>
+</body>
+</html>

@@ -1,0 +1,284 @@
+[
+  {
+    "date": "2026-12-26",
+    "domains": {
+      "Cosmology and large-scale structure": {
+        "correct": 7,
+        "plotted": 12,
+        "processed": 7
+      },
+      "Image processing": {
+        "correct": 21,
+        "plotted": 12,
+        "processed": 12
+      },
+      "Photometry": {
+        "correct": 10,
+        "plotted": 12,
+        "processed": 11
+      },
+      "Simulation and modeling": {
+        "correct": 12,
+        "plotted": 12,
+        "processed": 10
+      },
+      "Spectroscopy": {
+        "correct": 22,
+        "plotted": 12,
+        "processed": 12
+      },
+      "Time-series analysis": {
+        "correct": 17,
+        "plotted": 12,
+        "processed": 10
+      }
+    },
+    "effort": "High",
+    "eligible": 52,
+    "metrics": {
+      "CorrectV %": 41.2037037037037,
+      "Crash %": 0.0,
+      "MaE %": 18.98148148148148,
+      "MiE %": 35.648148148148145,
+      "Processing No Error %": 86.11111111111111,
+      "VIscore": 0.6932692307692307,
+      "VisFail %": 4.166666666666667,
+      "Visualization No Error %": 100.0
+    },
+    "name": "GPT-6.3 Astra",
+    "source": "scores.json",
+    "timing": {
+      "all": {
+        "cached": 10255214,
+        "checks": 195,
+        "mean": 129.719,
+        "median": 107.393,
+        "missing": 0,
+        "n": 144,
+        "output": 418394,
+        "p90": 228.972,
+        "requests": 1440,
+        "uncached": 1529518
+      },
+      "processing": {
+        "cached": 5324399,
+        "checks": 111,
+        "mean": 134.284,
+        "median": 110.894,
+        "missing": 0,
+        "n": 72,
+        "output": 221646,
+        "p90": 235.818,
+        "requests": 754,
+        "uncached": 743540
+      },
+      "visualization": {
+        "cached": 4930815,
+        "checks": 84,
+        "mean": 125.154,
+        "median": 107.141,
+        "missing": 0,
+        "n": 72,
+        "output": 196748,
+        "p90": 186.951,
+        "requests": 686,
+        "uncached": 785978
+      }
+    },
+    "trials": {
+      "Crash": 0,
+      "Major Error": 41,
+      "Minor Error": 77,
+      "No Error": 89,
+      "VisFail": 9
+    }
+  },
+  {
+    "date": "2026-12-27",
+    "domains": {
+      "Cosmology and large-scale structure": {
+        "correct": 6,
+        "plotted": 12,
+        "processed": 7
+      },
+      "Image processing": {
+        "correct": 17,
+        "plotted": 11,
+        "processed": 10
+      },
+      "Photometry": {
+        "correct": 14,
+        "plotted": 12,
+        "processed": 9
+      },
+      "Simulation and modeling": {
+        "correct": 13,
+        "plotted": 12,
+        "processed": 9
+      },
+      "Spectroscopy": {
+        "correct": 14,
+        "plotted": 12,
+        "processed": 11
+      },
+      "Time-series analysis": {
+        "correct": 12,
+        "plotted": 12,
+        "processed": 8
+      }
+    },
+    "effort": "High",
+    "eligible": 45,
+    "metrics": {
+      "CorrectV %": 35.18518518518518,
+      "Crash %": 1.3888888888888888,
+      "MaE %": 27.314814814814813,
+      "MiE %": 30.555555555555557,
+      "Processing No Error %": 75,
+      "VIscore": 0.6714814814814815,
+      "VisFail %": 5.555555555555555,
+      "Visualization No Error %": 98.61111111111111
+    },
+    "name": "GPT-6.2 Sol",
+    "source": "scores-sol-high.json",
+    "timing": {
+      "all": {
+        "cached": 12093414,
+        "checks": 182,
+        "mean": 106.234,
+        "median": 82.195,
+        "missing": 2,
+        "n": 144,
+        "output": 394385,
+        "p90": 185.194,
+        "requests": 1356,
+        "uncached": 1488229
+      },
+      "processing": {
+        "cached": 6222001,
+        "checks": 103,
+        "mean": 113.07,
+        "median": 92.136,
+        "missing": 2,
+        "n": 72,
+        "output": 227604,
+        "p90": 218.768,
+        "requests": 706,
+        "uncached": 747337
+      },
+      "visualization": {
+        "cached": 5871413,
+        "checks": 79,
+        "mean": 99.397,
+        "median": 77.172,
+        "missing": 0,
+        "n": 72,
+        "output": 166781,
+        "p90": 148.202,
+        "requests": 650,
+        "uncached": 740892
+      }
+    },
+    "trials": {
+      "Crash": 3,
+      "Major Error": 59,
+      "Minor Error": 66,
+      "No Error": 76,
+      "VisFail": 12
+    }
+  },
+  {
+    "date": "2026-12-27",
+    "domains": {
+      "Cosmology and large-scale structure": {
+        "correct": 3,
+        "plotted": 11,
+        "processed": 5
+      },
+      "Image processing": {
+        "correct": 12,
+        "plotted": 12,
+        "processed": 7
+      },
+      "Photometry": {
+        "correct": 6,
+        "plotted": 10,
+        "processed": 3
+      },
+      "Simulation and modeling": {
+        "correct": 9,
+        "plotted": 10,
+        "processed": 7
+      },
+      "Spectroscopy": {
+        "correct": 6,
+        "plotted": 9,
+        "processed": 7
+      },
+      "Time-series analysis": {
+        "correct": 9,
+        "plotted": 12,
+        "processed": 7
+      }
+    },
+    "effort": "Max",
+    "eligible": 27,
+    "metrics": {
+      "CorrectV %": 20.833333333333332,
+      "Crash %": 11.11111111111111,
+      "MaE %": 28.24074074074074,
+      "MiE %": 32.870370370370374,
+      "Processing No Error %": 50,
+      "VIscore": 0.6592592592592592,
+      "VisFail %": 6.944444444444445,
+      "Visualization No Error %": 88.88888888888889
+    },
+    "name": "GPT-6 Luna",
+    "source": "scores-luna-max.json",
+    "timing": {
+      "all": {
+        "cached": 7658507,
+        "checks": 127,
+        "mean": 118.988,
+        "median": 99.603,
+        "missing": 21,
+        "n": 144,
+        "output": 582101,
+        "p90": 194.104,
+        "requests": 1086,
+        "uncached": 1263522
+      },
+      "processing": {
+        "cached": 3624052,
+        "checks": 54,
+        "mean": 124.978,
+        "median": 120.745,
+        "missing": 15,
+        "n": 72,
+        "output": 347380,
+        "p90": 201.726,
+        "requests": 535,
+        "uncached": 632415
+      },
+      "visualization": {
+        "cached": 4034455,
+        "checks": 73,
+        "mean": 112.999,
+        "median": 85.416,
+        "missing": 6,
+        "n": 72,
+        "output": 234721,
+        "p90": 154.033,
+        "requests": 551,
+        "uncached": 631107
+      }
+    },
+    "trials": {
+      "Crash": 24,
+      "Major Error": 61,
+      "Minor Error": 71,
+      "No Error": 45,
+      "VisFail": 15
+    }
+  }
+]
