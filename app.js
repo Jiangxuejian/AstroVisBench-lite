@@ -27,7 +27,7 @@ function leaderboard() {
   const suite = $("#suite").value;
   const sorted = results.filter(m => !suite || m.suite === suite)
     .sort((a,b) => (a.metrics[sortKey] - b.metrics[sortKey]) * (descending ? -1 : 1));
-  $("#count").textContent = sorted.length + " results";
+  $("#count").textContent = sorted.length === 1 ? "1 result" : sorted.length + " results";
   const rows = sorted.map((m, i) => {
     const cells = columns.map(([,key]) => {
       const v = m.metrics[key];
