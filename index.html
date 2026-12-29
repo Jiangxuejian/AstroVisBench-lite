@@ -45,7 +45,7 @@
       <div class="frame" tabindex="0" role="region" aria-label="Sortable model results"><table id="scores"></table></div>
       <div id="run-info" aria-hidden="true" hidden></div>
       <p id="score-note" class="note"></p>
-      <p id="historical-note" class="note" hidden>† GPT-6 Astra Medium: <a href="#efficiency">time reconstructed from two runs</a>; <a href="#cost">cost covers 1,590 of 1,597 requests</a>.</p>
+      <p id="historical-note" class="note" hidden>† Historical runs: <a href="#efficiency">reconstructed time</a> and <a href="#cost">cost based on recorded tokens</a>.</p>
     </section>
     <section id="domains">
       <div class="heading"><h2>Performance by domain</h2>
@@ -57,21 +57,21 @@
     </section>
     <section id="efficiency">
       <div class="heading"><h2>Time per task</h2></div>
-      <p class="sub">Wall time runs from the first generation stage through final execution, before judging. The leaderboard divides adjusted time by all 144 tasks, including failures.</p>
+      <p class="sub">Wall time runs from the first generation stage through final execution, before judging. Averages include failed tasks.</p>
       <div class="frame" tabindex="0" role="region" aria-label="Generation and execution times"><table id="elapsed"></table></div>
       <p class="note">We subtract only documented waits for harness approval or a blocked reference. Model calls, checks, restarts and reference execution still count. Times are rounded to the nearest minute.</p>
-      <p class="note">† GPT-6 Astra Medium (historical v2) combines 65 original workflows and seven supplements. Its total sums active generation and execution log intervals. There is no single wall clock for this selection.</p>
+      <p class="note">† Historical totals sum active generation and execution intervals, not continuous wall time. K3 Full counts each workflow once across restarts. Astra Medium combines 65 original and seven supplementary workflows.</p>
     </section>
     <section id="cost">
       <div class="heading"><h2>Estimated API cost</h2></div>
       <p class="sub">Standard USD rates per million tokens applied to recorded generation usage. Select a date to see the provider’s prices.</p>
       <div class="frame" tabindex="0" role="region" aria-label="API prices and estimated generation costs"><table id="prices"></table></div>
       <p class="note">Estimates use uncached input, cache hits and output, including reasoning tokens. They exclude execution compute and judging. These are API equivalents, not subscription charges or invoices.</p>
-      <p class="note">† GPT-6 Astra Medium: partial estimate from 1,590 of 1,597 requests. Seven failed requests had no reported usage. Their budget reservations are not treated as billed tokens.</p>
+      <p class="note">† K3 uses standard API equivalents. Claude Code recorded full usage for 1,057 of 1,069 requests, output only for three and no usage for nine. Astra Medium recorded 1,590 of 1,597.</p>
     </section>
     <section id="generation">
       <div class="heading"><h2>Active generation by stage</h2>
-        <select id="stage" aria-label="Generation stage"><option value="all">All 144 tasks</option><option value="processing">72 processing tasks</option><option value="visualization">72 visualization tasks</option></select>
+        <select id="stage" aria-label="Generation stage"><option value="all">Both stages</option><option value="processing">Processing</option><option value="visualization">Visualization</option></select>
       </div>
       <p class="sub">Active generation only, including tool use and candidate checks. Shorter times can reflect early failures.</p>
       <div class="frame" tabindex="0" role="region" aria-label="Efficiency by model"><table id="speed"></table></div>
@@ -83,7 +83,7 @@
       <div class="notes">
         <article><h3>What counts as success?</h3><p>Each workflow pairs a processing task with a plotting task. No error means execution succeeded. VIscore measures agreement with reference data products only for eligible successful runs. It ranges from 0 to 1.</p></article>
         <article><h3>How are plots judged?</h3><p>CorrectV is the share of error-free outcomes, including failures in the denominator. Independent runs use three judgments per workflow: 216 outcomes for Lite and 1,296 for Full. Published rows reproduce the original leaderboard snapshot.</p></article>
-        <article><h3>Are the runs comparable?</h3><p>Lite versions use different selections or inputs. T1 allows bounded tools. Qwen3.8’s v1 no-tool result is a subset of its Full-432 run. Historical VI coverage is incomplete.</p></article>
+        <article><h3>Are the runs comparable?</h3><p>Lite versions use different selections or inputs. T1 allows bounded tools. Historical VI coverage is incomplete.</p></article>
         <article><h3>What changed in v2.1?</h3><p>Only Task 219 requires live data. Kimi K3.1 Pro used Claude Code 2.1.358; the GPT runs used Codex CLI 0.177.4. All used GPT-6.3 Astra (xhigh) as judge, the same alias as the Astra solver. Luna used revised tool examples. Missing submissions count against the affected stage.</p></article>
       </div>
       <div class="links">

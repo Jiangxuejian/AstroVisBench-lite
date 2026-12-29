@@ -591,6 +591,14 @@
   },
   {
     "effort": "Low",
+    "elapsed": {
+      "adjusted_seconds": 115190.016,
+      "adjusted_seconds_per_task": 133.322,
+      "execution_seconds": 89861.712,
+      "generation_seconds": 25328.304,
+      "reconstructed": true,
+      "total_seconds": null
+    },
     "eligible": 113,
     "metrics": {
       "CorrectV %": 16.049382716049383,
@@ -603,8 +611,62 @@
       "Visualization No Error %": 76.85185185185185
     },
     "name": "Kimi K3",
+    "pricing": {
+      "as_of": "2026-12-29",
+      "model_id": "k3",
+      "source": "https://platform.kimi.ai/docs/pricing/chat",
+      "usd_per_million": {
+        "cached": 0.3,
+        "output": 15,
+        "uncached": 3
+      }
+    },
     "source": "docs/data/k3-audit.json",
     "suite": "Full-432",
+    "timing": {
+      "all": {
+        "cached": 162816,
+        "checks": 0,
+        "estimated_usd": 10.0247058,
+        "estimated_usd_per_task": 0.01160266875,
+        "mean": 29.315,
+        "median": 14.174,
+        "missing": 0,
+        "n": 864,
+        "output": 536256,
+        "p90": 56.742,
+        "requests": 864,
+        "uncached": 644007
+      },
+      "processing": {
+        "cached": 0,
+        "checks": 0,
+        "estimated_usd": 6.111213,
+        "estimated_usd_per_task": 0.014146326388888889,
+        "mean": 36.432,
+        "median": 19.433,
+        "missing": 0,
+        "n": 432,
+        "output": 351841,
+        "p90": 75.167,
+        "requests": 432,
+        "uncached": 277866
+      },
+      "visualization": {
+        "cached": 162816,
+        "checks": 0,
+        "estimated_usd": 3.9134928,
+        "estimated_usd_per_task": 0.00905901111111111,
+        "mean": 22.198,
+        "median": 10.938,
+        "missing": 0,
+        "n": 432,
+        "output": 184415,
+        "p90": 33.816,
+        "requests": 432,
+        "uncached": 366141
+      }
+    },
     "track": "No tools",
     "workflows": 432
   },
@@ -772,6 +834,14 @@
   },
   {
     "effort": "High",
+    "elapsed": {
+      "adjusted_seconds": 55010.073,
+      "adjusted_seconds_per_task": 382.014,
+      "execution_seconds": 14793,
+      "generation_seconds": 40217.073,
+      "reconstructed": true,
+      "total_seconds": null
+    },
     "eligible": 33,
     "metrics": {
       "CorrectV %": 18.51851851851852,
@@ -784,27 +854,72 @@
       "Visualization No Error %": 84.72222222222221
     },
     "name": "Kimi K3",
+    "pricing": {
+      "as_of": "2026-12-29",
+      "model_id": "k3",
+      "source": "https://platform.kimi.ai/docs/pricing/chat",
+      "usd_per_million": {
+        "cached": 0.3,
+        "output": 15,
+        "uncached": 3
+      }
+    },
     "source": "docs/data/claude-k3-lite-audit.json",
     "suite": "Lite-72 v1",
-    "track": "Claude Code \u00b7 T1",
-    "workflows": 72
-  },
-  {
-    "eligible": 21,
-    "metrics": {
-      "CorrectV %": 11.11111111111111,
-      "Crash %": 43.05555555555556,
-      "MaE %": 19.444444444444443,
-      "MiE %": 12.5,
-      "Processing No Error %": 37.5,
-      "VIscore": 0.38095238095238093,
-      "VisFail %": 13.88888888888889,
-      "Visualization No Error %": 56.94444444444444
+    "timing": {
+      "all": {
+        "cached": 3734219,
+        "checks": 179,
+        "estimated_usd": 11.7234057,
+        "estimated_usd_per_task": 0.08141253958333333,
+        "mean": 279.285,
+        "median": 122.972,
+        "missing": 0,
+        "n": 144,
+        "output": 470909,
+        "output_only": 3,
+        "p90": 634.749,
+        "recorded": 1057,
+        "requests": 1069,
+        "uncached": 1179835,
+        "unknown": 9
+      },
+      "processing": {
+        "cached": 2201187,
+        "checks": 90,
+        "estimated_usd": 7.7808411,
+        "estimated_usd_per_task": 0.1080672375,
+        "mean": 273.817,
+        "median": 130.233,
+        "missing": 0,
+        "n": 72,
+        "output": 339163,
+        "output_only": 1,
+        "p90": 653.472,
+        "recorded": 549,
+        "requests": 554,
+        "uncached": 677680,
+        "unknown": 4
+      },
+      "visualization": {
+        "cached": 1533032,
+        "checks": 89,
+        "estimated_usd": 3.9425646,
+        "estimated_usd_per_task": 0.05475784166666667,
+        "mean": 284.754,
+        "median": 98.035,
+        "missing": 0,
+        "n": 72,
+        "output": 131746,
+        "output_only": 2,
+        "p90": 605.044,
+        "recorded": 508,
+        "requests": 515,
+        "uncached": 502155,
+        "unknown": 5
+      }
     },
-    "name": "Qwen3.8-27B Q4_K_M",
-    "source": "docs/data/qwen38-audit.json",
-    "suite": "Lite-72 v1",
-    "track": "No tools \u00b7 Full subset",
+    "track": "Claude Code \u00b7 T1",
     "workflows": 72
   }
 ]
