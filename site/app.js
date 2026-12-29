@@ -12,13 +12,13 @@ const errorColumns = [
   ["VisFail", "VisFail %"], ["Crash", "Crash %"]
 ];
 let results, models, columns = scoreColumns, sortKey = "CorrectV %", descending = true;
-function modelName(m) {
+function modelName(m, showTimingNote = true) {
   const harness = m.track.endsWith(" · T1") ? m.track.split(" · ")[0] : "";
   // The older Astra record embeds its effort in the display name.
   const name = m.name.replace(/ Medium$/, "");
   const effort = m.effort || (name !== m.name ? "Medium" : "");
   const suffix = [effort, harness].filter(Boolean).join(" · ");
-  return name + (suffix ? " <small>" + suffix + "</small>" : "");
+  return name + (m.elapsed?.reconstructed && showTimingNote ? "†" : "") + (suffix ? " <small>" + suffix + "</small>" : "");
 }
 const sourceRoot = "https://github.com/Jiangxuejian/AstroVisBench-lite/blob/main/";
 const definitions = {
@@ -104,9 +104,10 @@ function leaderboard() {
     return '<tr><th scope="row"><span class="rank">' + (i+1) +
       '</span><a class="run' + (m.track === "Published" ? " published" : "") +
       '" href="' + sourceRoot + m.source + '" aria-description="' +
-      info + '">' + modelName(m) + '</a></th>' + cells + '</tr>';
+      info + '">' + modelName(m, columns === scoreColumns) + '</a></th>' + cells + '</tr>';
   }).join("");
   $("#scores").innerHTML = table(head, rows);
+  $("#historical-note").hidden = columns !== scoreColumns || !sorted.some(m => m.elapsed?.reconstructed);
   $("#score-note").textContent = columns === scoreColumns ?
     "Time includes generation and final execution, excluding documented stalls. Cost uses standard API rates for generation only. Both averages use 144 tasks. A dash means unavailable." :
     "VisFail means the code ran but did not produce exactly one plot. Crash includes missing plot submissions. For published references, Crash is 100% minus Visualization no error; the original percentages may not sum to 100%.";
@@ -134,9 +135,10 @@ function domains() {
   const names = {"Cosmology and large-scale structure":"Cosmology",
     "Image processing":"Imaging", "Time-series analysis":"Time series",
     "Simulation and modeling":"Simulation"};
-  const labels = Object.keys(models[0].domains);
+  const domainModels = models.filter(m => m.domains);
+  const labels = Object.keys(domainModels[0].domains);
   const head = labels.map(d => heading(names[d] || d)).join("");
-  const rows = models.map(m => {
+  const rows = domainModels.map(m => {
     const cells = labels.map(d => {
       const value = m.domains[d][key], ratio = value/n;
       const color = "hsl(244 62% " + (98 - ratio*58) + "%)";
@@ -167,8 +169,8 @@ function runTotals() {
     models.filter(m => m.elapsed).map(m => {
       const t = m.elapsed;
       return [m, duration(t.generation_seconds), duration(t.execution_seconds),
-        duration(t.adjusted_seconds), duration(t.harness_wait_seconds + t.reference_wait_seconds),
-        duration(t.total_seconds), t.adjusted_seconds_per_task.toFixed(1)];
+        duration(t.adjusted_seconds), t.reconstructed ? "—" : duration(t.harness_wait_seconds + t.reference_wait_seconds),
+        t.total_seconds == null ? "—" : duration(t.total_seconds), t.adjusted_seconds_per_task.toFixed(1)];
     }));
   breakdown("#prices", ["Input", "Cache hit", "Output", "Est. $/task", "Est. run total", "Rates checked"],
     models.filter(m => m.pricing).map(m => {
@@ -193,7 +195,7 @@ async function start() {
   const response = await fetch("./metrics.json");
   if (!response.ok) throw Error("Results unavailable");
   results = await response.json();
-  models = results.filter(m => m.timing && m.domains);
+  models = results.filter(m => m.timing);
   $("#suite").onchange = leaderboard;
   runTotals();
   $("#stage").onchange = efficiency;

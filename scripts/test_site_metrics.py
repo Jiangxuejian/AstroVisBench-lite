@@ -12,10 +12,15 @@ class SiteMetricsTests(unittest.TestCase):
                 self.assertNotIn("elapsed", row)
                 continue
             t = row["elapsed"]
-            self.assertGreaterEqual(t["generation_seconds"], t["active_generation_seconds"])
+            if t.get("reconstructed"):
+                self.assertEqual(row["name"], "GPT-6 Astra Medium")
+                self.assertIsNone(t["total_seconds"])
+                self.assertAlmostEqual(t["generation_seconds"], row["timing"]["all"]["mean"] * 144, delta=.073)
+            else:
+                self.assertGreaterEqual(t["generation_seconds"], t["active_generation_seconds"])
+                self.assertAlmostEqual(t["total_seconds"] - t["harness_wait_seconds"]
+                                       - t["reference_wait_seconds"], t["adjusted_seconds"], delta=.002)
             self.assertGreater(t["execution_seconds"], 0)
-            self.assertAlmostEqual(t["total_seconds"] - t["harness_wait_seconds"]
-                                   - t["reference_wait_seconds"], t["adjusted_seconds"], delta=.002)
             self.assertAlmostEqual(t["generation_seconds"] + t["execution_seconds"],
                                    t["adjusted_seconds"], delta=.002)
             self.assertAlmostEqual(t["adjusted_seconds"]/144, t["adjusted_seconds_per_task"], delta=.001)
@@ -50,6 +55,21 @@ class SiteMetricsTests(unittest.TestCase):
         model = read(ROOT / agent["source"])["model"]
         self.assertEqual(model["reasoning_effort_target"], "low")
         self.assertEqual(sum(model["effort_evidence"]["sessions_by_version"].values()), 144)
+        direct, = [r for r in historical_scores() if r["name"] == "Kimi K3" and r["track"] == "No tools"]
+        self.assertEqual(direct["effort"], "Low")
+        self.assertEqual(read(ROOT / direct["source"])["model"]["generation_reasoning_effort"], "low")
+
+    def test_historical_astra_efficiency(self):
+        row, = [r for r in read(ROOT / "site/metrics.json") if r["name"] == "GPT-6 Astra Medium"]
+        self.assertTrue(row["elapsed"]["reconstructed"])
+        self.assertAlmostEqual(row["elapsed"]["adjusted_seconds_per_task"], 338.124)
+        self.assertEqual(row["pricing"]["model_id"], "gpt-6-astra")
+        usage = row["timing"]["all"]
+        self.assertEqual((usage["recorded"], usage["unknown"]), (1590, 7))
+        self.assertEqual(usage["requests"], usage["recorded"] + usage["unknown"])
+        self.assertAlmostEqual(usage["estimated_usd"], 45.345518)
+        for key in ("uncached", "cached", "output", "requests", "unknown", "recorded"):
+            self.assertEqual(usage[key], sum(row["timing"][s][key] for s in ("processing", "visualization")))
 
     def test_historical_coverage(self):
         rows = list(historical_scores())
@@ -60,8 +80,11 @@ class SiteMetricsTests(unittest.TestCase):
             self.assertCountEqual([r["suite"] for r in published if r["name"] == name],
                                   ["Full-432", "Lite-72 v1"])
         for r in rows:
-            self.assertEqual(published.count(r), 1)
-            self.assertNotIn("timing", r)
+            actual, = [row for row in published if row["source"] == r["source"] and row["name"] == r["name"]
+                       and row["suite"] == r["suite"]]
+            if r["name"] == "GPT-6 Astra Medium":
+                actual = {k: v for k, v in actual.items() if k not in ("timing", "pricing", "elapsed")}
+            self.assertEqual(actual, r)
             self.assertNotIn("domains", r)
             self.assertAlmostEqual(r["metrics"]["Crash %"] +
                                    r["metrics"]["Visualization No Error %"], 100)
@@ -70,8 +93,9 @@ class SiteMetricsTests(unittest.TestCase):
         for row in read(ROOT / "site/metrics.json"):
             source = ROOT / row["source"]
             self.assertTrue(source.is_file())
-            if "timing" in row:
+            if "domains" in row:
                 self.assertEqual(row["metrics"], read(source)["metrics"])
+            if "timing" in row:
                 self.assertEqual(row["timing"]["all"]["n"], 2 * row["workflows"])
             self.assertLessEqual(row["metrics"]["VIscore"], 1)
             if row["track"] != "Published":

@@ -5,6 +5,7 @@ from datetime import datetime
 from decimal import Decimal
 from hashlib import sha256
 import json
+import re
 from math import ceil, isclose
 from pathlib import Path
 from statistics import mean, median
@@ -30,6 +31,7 @@ OPENAI = "https://developers.openai.com/api/docs/pricing?latest-pricing=standard
 KIMI = "https://platform.kimi.ai/"
 # Returned ID: (uncached input, cached input, output, official rate card)
 API_RATES = {
+    "gpt-6-astra": (10, 1, 50, "https://developers.openai.com/api/docs/models/gpt-6-astra"),
     "gpt-6.3-astra": (8, 0.40, 40, OPENAI),
     "gpt-6.2-sol": (2, 0.10, 10, OPENAI),
     "gpt-6-luna": (0.10, 0.01, 0.50, OPENAI),
@@ -131,8 +133,86 @@ def elapsed_run(folder, events, ledger, manifest):
                 adjusted_seconds_per_task=round(adjusted / len(ledger), 3))
 
 
-def historical_scores():
-    """Include both active and archived scores, without duplicating dated views."""
+def historical_astra(runs, audit):
+    """Reconstruct only the 65 + 7 workflows in the historical score."""
+    stages = ("processing", "visualization")
+    ledger = {}
+    response_ids = set()
+    execution = 0
+    for part, count in (("baseline", 65), ("supplement", 7)):
+        folder = runs / audit["run"][part + "_id"]
+        selected = {x["uid"] for x in audit["records"] if x["execution_artifact"] == part + "_execution"}
+        require(len(selected) == count, "Unexpected historical selection")
+        manifest = folder / "execution_manifest_t1.json"
+        require(sha256(manifest.read_bytes()).hexdigest() == audit["checksums"][part + "_execution_manifest_sha256"]
+                and read(manifest)["exit_code"] == 0, "Unverified historical execution")
+        # The serial executor advances once after both stages for each input UID.
+        raw = (folder / "filled_benchmark.json").read_bytes()
+        require(sha256(raw).hexdigest() == audit["checksums"][part + "_generation_sha256"], "Generation mismatch")
+        order = [x["uid"] for x in json.loads(raw)]
+        del raw
+        tasks = read(folder / "assembly_manifest.json")["tasks"]
+        require(order == [x["uid"] for x in tasks] and selected <= set(order), "Assembly order mismatch")
+        log = (folder / "execution_t1.log").read_text(errors="replace")
+        ticks = re.findall(r"(\d+)/" + str(len(order)) + r" \[([\d:]+)", log)
+        require(ticks[-1] == ticks[-2] and [int(i) for i, _ in ticks[:-1]] == list(range(len(order)+1)),
+                "Incomplete execution clock")
+        seconds = [sum(int(v)*60**j for j, v in enumerate(reversed(t.split(":")))) for _, t in ticks[:-1]]
+        require(seconds == sorted(seconds) and seconds[0] == 0, "Invalid execution clock")
+        events = defaultdict(list)
+        with (folder / "events.jsonl").open() as stream:
+            for e in map(json.loads, stream):
+                if e["uid"] in selected:
+                    events[e["uid"], e["stage"]].append(e)
+        for i, task in enumerate(tasks):
+            uid = task["uid"]
+            if uid not in selected:
+                continue
+            execution += seconds[i+1] - seconds[i]
+            for stage in stages:
+                key = uid, stage
+                rows = events[key]
+                end, = [e for e in rows if e["type"] == "session_ended"]
+                require(key not in ledger and task["stages"][stage]["status"] == "assembled"
+                        and end["terminal"]["sha256"] == task["stages"][stage]["snapshot_sha256"],
+                        "Historical terminal mismatch")
+                counts = Counter(e["type"] for e in rows)
+                stats = Counter(requests=counts["model_request"], checks=counts["check_reserved"],
+                                unknown=counts["unknown_usage_charged"], recorded=counts["route_verified"])
+                require(stats["requests"] == stats["recorded"] + stats["unknown"], "Unaccounted request")
+                for e in rows:
+                    if e["type"] != "route_verified":
+                        continue
+                    require(e["response_id"] and e["response_id"] not in response_ids, "Duplicate Astra response")
+                    response_ids.add(e["response_id"])
+                    u = e["usage"]
+                    details = u["input_tokens_details"]
+                    cached = details["cached_tokens"]
+                    require(e["model_returned"] == "gpt-6-astra" and e["effort"] == "medium"
+                            and 0 <= cached <= u["input_tokens"] <= 272000 and not details.get("cache_write_tokens")
+                            and u["output_tokens"] >= 0, "Review historical pricing")
+                    stats.update(uncached=u["input_tokens"]-cached, cached=cached, output=u["output_tokens"])
+                ledger[key] = (end["elapsed_seconds"], stats)
+    require(len(ledger) == 144, "Incomplete historical ledger")
+    groups = {}
+    for stage in (*stages, "all"):
+        rows = [v for k, v in ledger.items() if stage == "all" or k[1] == stage]
+        times = sorted(t for t, _ in rows)
+        groups[stage] = dict(n=len(rows), missing=0, median=round(median(times), 3),
+                             mean=round(mean(times), 3), p90=times[ceil(.9*len(times))-1],
+                             **sum((s for _, s in rows), Counter()))
+    pricing = add_estimates("gpt-6-astra", groups)
+    pricing["as_of"] = "2026-12-29"
+    generation = round(sum(t for t, _ in ledger.values()), 3)
+    return dict(timing=groups, pricing=pricing,
+                elapsed=dict(generation_seconds=generation, execution_seconds=execution,
+                             adjusted_seconds=round(generation + execution, 3),
+                             adjusted_seconds_per_task=round((generation + execution) / len(ledger), 3),
+                             total_seconds=None, reconstructed=True))
+
+
+def historical_scores(runs=None):
+    """Build historical scores, adding Astra efficiency only with private logs."""
     board = read(DATA / "leaderboard.json")
     rows = board["rows"] + board["archived_rows"]
     qwen = read(DATA / "qwen38-audit.json")
@@ -166,8 +246,11 @@ def historical_scores():
             metrics["Crash %"] = round(100 - row["visualization_no_error"], 1)
         else:
             audit = read(ROOT / "docs" / row["audit"])
-            # Use observed harness effort, not the protocol target or judge setting.
-            effort = audit.get("model", {}).get("harness_effort_observed")
+            if row["id"] == "gpt6-lite72-v2-selection" and runs is not None:
+                metadata.update(historical_astra(runs, audit))
+            # Use the generation request or observed harness, never the judge or protocol target.
+            model = audit.get("model", {})
+            effort = model.get("harness_effort_observed") or model.get("generation_reasoning_effort")
             if effort:
                 metadata["effort"] = effort.title()
             if "full" in audit:
@@ -298,6 +381,6 @@ if __name__ == "__main__":
     parser.add_argument("runs", type=Path)
     args = parser.parse_args()
     models = [aggregate(args.runs, f, name) for f, name in MODELS.items()]
-    models.extend(historical_scores())
+    models.extend(historical_scores(args.runs))
     (ROOT / "site/metrics.json").write_text(
         json.dumps(models, indent=2, sort_keys=True) + "\n", encoding="utf-8")
