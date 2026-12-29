@@ -21,7 +21,52 @@ function modelName(m) {
   return name + (suffix ? " <small>" + suffix + "</small>" : "");
 }
 const sourceRoot = "https://github.com/Jiangxuejian/AstroVisBench-lite/blob/main/";
-const table = (head, rows) => "<thead><tr><th scope='col'>Model</th>" + head +
+const definitions = {
+  Model: "Model name, reasoning effort and agent harness, where applicable.",
+  CorrectV: "Percentage of all plot outcomes judged error-free. Failed tasks count against this score.",
+  "Processing no error": "Percentage of processing tasks that ran without crashing, even if the results were wrong.",
+  VIscore: "Agreement with reference data products, from 0 to 1. Only eligible successful runs count (n).",
+  "Visualization no error": "Percentage of plotting tasks that ran without crashing, even if the plot was missing or incorrect.",
+  "Avg s/task": "Generation plus final execution time in seconds, minus documented stalls, divided by all 144 tasks.",
+  "Est. $/task": "Estimated generation cost per task in USD, based on recorded tokens and standard API prices.",
+  Minor: "Percentage of all plot outcomes judged to have only minor errors.",
+  Major: "Percentage of all plot outcomes judged to contain a major error.",
+  VisFail: "Percentage of plotting tasks that ran but produced zero or multiple plots.",
+  Crash: "Percentage of plotting tasks that crashed or had no submission.",
+  Cosmology: "Scores for tasks on cosmology and large-scale structure.",
+  Imaging: "Scores for tasks that process astronomical images.",
+  Photometry: "Scores for tasks that measure the brightness of astronomical sources.",
+  Simulation: "Scores for simulation and modeling tasks.",
+  Spectroscopy: "Scores for tasks that analyze astronomical spectra.",
+  "Time series": "Scores for tasks that analyze how observations change over time.",
+  Generation: "Time spent generating code, including tool calls and candidate checks.",
+  Execution: "Time spent running the final submissions and reference code.",
+  "Adjusted total": "Wall time minus documented waits for harness approval or blocked references.",
+  "Excluded waits": "Documented time waiting for harness approval or a blocked reference.",
+  "Wall time": "Elapsed time from the start of generation through final execution, before judging.",
+  Input: "USD per million uncached input tokens.",
+  "Cache hit": "USD per million input tokens reused from the provider’s cache.",
+  Output: "USD per million output tokens, including reasoning tokens.",
+  "Est. run total": "Estimated API cost in USD for all 144 generation tasks, excluding execution and judging.",
+  "Rates checked": "Date the API prices were checked. Follow the date to the provider’s pricing page.",
+  Median: "Half of tasks finished or stopped generation within this time.",
+  P90: "90% of tasks finished or stopped generation within this time.",
+  Mean: "Average active generation time per task, including tool calls and checks.",
+  "Output tokens": "Average number of tokens generated per task.",
+  Requests: "Average number of model requests per task.",
+  Checks: "Average number of candidate code checks per task.",
+  Missing: "Tasks with no submitted code, out of all tasks in the selected stage."
+};
+function heading(label, index) {
+  const help = ' aria-description="' + definitions[label] + '"';
+  if (index == null) return '<th scope="col" tabindex="0"' + help + '>' + label + '</th>';
+  const sorted = columns[index][1] === sortKey;
+  const order = descending ? "descending" : "ascending";
+  const arrow = sorted ? (descending ? "↓" : "↑") : "↕";
+  return '<th scope="col"' + (sorted ? ' aria-sort="' + order + '"' : "") +
+    '><button value="' + index + '"' + help + '>' + label + "&nbsp;" + arrow + "</button></th>";
+}
+const table = (head, rows) => "<thead><tr>" + heading("Model") + head +
   "</tr></thead><tbody>" + rows + "</tbody>";
 
 function value(m, key) {
@@ -32,13 +77,7 @@ function value(m, key) {
 
 function leaderboard() {
   hideInfo();
-  const head = columns.map(([label, key], i) => {
-    const sorted = key === sortKey;
-    const order = descending ? "descending" : "ascending";
-    const arrow = sorted ? (descending ? "↓" : "↑") : "↕";
-    return '<th scope="col"' + (sorted ? ' aria-sort="' + order + '"' : "") +
-      '><button value="' + i + '">' + label + "&nbsp;" + arrow + "</button></th>";
-  }).join("");
+  const head = columns.map(([label], i) => heading(label, i)).join("");
   const suite = $("#suite").value;
   const sorted = results.filter(m => !suite || m.suite === suite)
     .sort((a,b) => {
@@ -63,7 +102,8 @@ function leaderboard() {
     }).join("");
     const info = m.suite + " · " + m.track;
     return '<tr><th scope="row"><span class="rank">' + (i+1) +
-      '</span><a class="run" href="' + sourceRoot + m.source + '" aria-description="' +
+      '</span><a class="run' + (m.track === "Published" ? " published" : "") +
+      '" href="' + sourceRoot + m.source + '" aria-description="' +
       info + '">' + modelName(m) + '</a></th>' + cells + '</tr>';
   }).join("");
   $("#scores").innerHTML = table(head, rows);
@@ -73,15 +113,16 @@ function leaderboard() {
 }
 
 // Keep the tooltip outside the scrolling table so it stays visible at the edges.
-let activeRun;
+let activeTip;
 function hideInfo() {
-  activeRun = null;
+  activeTip = null;
   $("#run-info").hidden = true;
 }
-function showInfo(link, touch = false) {
-  activeRun = link;
-  const tip = $("#run-info"), box = link.getBoundingClientRect();
-  tip.textContent = link.getAttribute("aria-description") + (touch ? " · Tap again for source" : "");
+function showInfo(target, touch = false) {
+  activeTip = target;
+  const tip = $("#run-info"), box = target.getBoundingClientRect();
+  const label = target.querySelector("button") || target;
+  tip.textContent = label.getAttribute("aria-description") + (touch ? " · Tap again for source" : "");
   tip.hidden = false;
   tip.style.left = Math.max(8, Math.min(box.left, innerWidth - tip.offsetWidth - 8)) + "px";
   tip.style.top = (box.top > tip.offsetHeight+10 ? box.top-tip.offsetHeight-5 : box.bottom+5) + "px";
@@ -94,7 +135,7 @@ function domains() {
     "Image processing":"Imaging", "Time-series analysis":"Time series",
     "Simulation and modeling":"Simulation"};
   const labels = Object.keys(models[0].domains);
-  const head = labels.map(d => '<th scope="col" title="' + d + '">' + (names[d] || d) + '</th>').join("");
+  const head = labels.map(d => heading(names[d] || d)).join("");
   const rows = models.map(m => {
     const cells = labels.map(d => {
       const value = m.domains[d][key], ratio = value/n;
@@ -115,7 +156,7 @@ function duration(seconds) {
 }
 
 function breakdown(id, headings, rows) {
-  const head = headings.map(h => '<th scope="col">' + h + '</th>').join("");
+  const head = headings.map(h => heading(h)).join("");
   $(id).innerHTML = table(head, rows.map(([m, ...cells]) =>
     '<tr><th scope="row">' + modelName(m) + '</th><td>' + cells.join("</td><td>") + '</td></tr>'
   ).join(""));
@@ -157,25 +198,31 @@ async function start() {
   runTotals();
   $("#stage").onchange = efficiency;
   $("#metric").onchange = domains;
-  const scores = $("#scores");
-  scores.onpointerover = e => {
-    const link = e.target.closest(".run");
-    if (e.pointerType === "mouse" && link) showInfo(link);
+  const content = $("#content");
+  content.onpointerover = e => {
+    const target = e.target.closest(".run, thead th");
+    if (e.pointerType === "mouse" && target) showInfo(target);
   };
-  scores.onpointerout = e => {
-    if (e.pointerType === "mouse" && activeRun && !activeRun.contains(e.relatedTarget)) hideInfo();
+  content.onpointerout = e => {
+    if (e.pointerType === "mouse" && activeTip && !activeTip.contains(e.relatedTarget)) hideInfo();
   };
-  scores.addEventListener("focusin", e => {
-    if (e.target.matches(".run:focus-visible")) showInfo(e.target);
+  content.addEventListener("focusin", e => {
+    const target = e.target.closest(".run, thead th");
+    if (target && e.target.matches(":focus-visible")) showInfo(target);
   });
-  scores.addEventListener("focusout", hideInfo);
+  content.addEventListener("focusout", hideInfo);
+  content.addEventListener("click", e => {
+    if (e.pointerType !== "touch") return;
+    const target = e.target.closest("thead th");
+    if (target?.isConnected) showInfo(target);
+  });
   document.addEventListener("keydown", e => { if (e.key === "Escape") hideInfo(); });
   document.addEventListener("pointerdown", e => { if (!e.target.closest(".run")) hideInfo(); });
   window.addEventListener("scroll", hideInfo, true);
   window.addEventListener("resize", hideInfo);
   $("#scores").onclick = e => {
     const link = e.target.closest(".run");
-    if (link && e.detail && (e.pointerType === "touch" || matchMedia("(hover: none)").matches) && activeRun !== link) {
+    if (link && e.detail && (e.pointerType === "touch" || matchMedia("(hover: none)").matches) && activeTip !== link) {
       e.preventDefault();
       showInfo(link, true);
       return;
@@ -186,6 +233,7 @@ async function start() {
     sortKey = key;
     leaderboard();
     $('#scores [aria-sort] button').focus({preventScroll:true});
+    if (e.pointerType === "touch") showInfo($('#scores [aria-sort]'));
   };
   document.querySelectorAll("#view button").forEach(b => b.onclick = () => {
     document.querySelectorAll("#view button").forEach(other => other.setAttribute("aria-pressed", b === other));
