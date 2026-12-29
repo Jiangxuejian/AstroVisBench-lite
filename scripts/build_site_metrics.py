@@ -160,11 +160,16 @@ def historical_scores():
             track = "Published" if reference else "No tools"
         metrics = {key: row[column] for key, column in HISTORY_KEYS.items()}
         eligible = None
+        metadata = {}
         if reference:
             # Upstream reports visualization success, not a separate crash field.
             metrics["Crash %"] = round(100 - row["visualization_no_error"], 1)
         else:
             audit = read(ROOT / "docs" / row["audit"])
+            # Use observed harness effort, not the protocol target or judge setting.
+            effort = audit.get("model", {}).get("harness_effort_observed")
+            if effort:
+                metadata["effort"] = effort.title()
             if "full" in audit:
                 values = audit["lite_candidate" if row["id"] == "qwen-v1" else "full"]
                 eligible = values["vi_eligible_n"]
@@ -175,7 +180,7 @@ def historical_scores():
             metrics["Crash %"] = values["crash"]
         yield dict(name=name, suite=suite, track=track, metrics=metrics, eligible=eligible,
                    workflows=432 if suite == "Full-432" else 72,
-                   source="docs/" + row.get("audit", "data/leaderboard.json"))
+                   source="docs/" + row.get("audit", "data/leaderboard.json"), **metadata)
 
 
 def messages_usage(folder, event):

@@ -44,6 +44,13 @@ class SiteMetricsTests(unittest.TestCase):
             self.assertEqual(kimi["timing"]["all"][key],
                              sum(kimi["timing"][s][key] for s in ("processing", "visualization")))
 
+    def test_k3_effort_uses_harness_observation(self):
+        agent, = [r for r in historical_scores() if r["name"] == "Kimi K3" and r["suite"] == "Lite-72 v1"]
+        self.assertEqual((agent["track"], agent["effort"]), ("Claude Code · T1", "High"))
+        model = read(ROOT / agent["source"])["model"]
+        self.assertEqual(model["reasoning_effort_target"], "low")
+        self.assertEqual(sum(model["effort_evidence"]["sessions_by_version"].values()), 144)
+
     def test_historical_coverage(self):
         rows = list(historical_scores())
         self.assertEqual(Counter(r["suite"] for r in rows),

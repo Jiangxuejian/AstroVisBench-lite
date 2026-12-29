@@ -9,6 +9,13 @@
     "provider": "Kimi Code API",
     "model_requested": "k3",
     "reasoning_effort_target": "low",
+    "harness_effort_observed": "high",
+    "effort_evidence": {
+      "source": "Claude Code project logs matched by session ID to the 72 processing and 72 visualization transcripts in the scored run.",
+      "sessions_by_version": {"2.1.285": 97, "2.1.289": 47},
+      "k3_assistant_records_by_effort": {"high": 2231},
+      "provider_effort_verified": false
+    },
     "tool_profile": "T1",
     "tools": [
       "list_inputs",
@@ -72,6 +79,7 @@
     "This is a Lite-72 candidate result, not a Full-432 score.",
     "T1 is a separate coding-agent track; its allowed tools, correction loop, and budgets are not comparable to the no-tool model track.",
     "The historical protocol records the Kimi route as not independently verified; the requested model alias was k3.",
+    "The protocol targeted Low but the launcher did not pin effort. Claude Code logged High in all 144 sessions. This is the harness setting, not confirmation of provider-side reasoning effort.",
     "The judge transport was authenticated Codex CLI with the original visualization rubric adapted to gpt-6-astra; it is a separately identified judge series."
   ]
 }

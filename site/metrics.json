@@ -702,6 +702,7 @@
     "workflows": 432
   },
   {
+    "effort": "High",
     "eligible": 33,
     "metrics": {
       "CorrectV %": 18.51851851851852,
