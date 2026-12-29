@@ -36,6 +36,7 @@ API_RATES = {
     "gpt-6.2-sol": (2, 0.10, 10, OPENAI),
     "gpt-6-luna": (0.10, 0.01, 0.50, OPENAI),
     "k3.1-pro": (2, 0.20, 10, KIMI),
+    "k3": (3, 0.30, 15, "https://platform.kimi.ai/docs/pricing/chat"),
 }
 
 
@@ -194,14 +195,21 @@ def historical_astra(runs, audit):
                     stats.update(uncached=u["input_tokens"]-cached, cached=cached, output=u["output_tokens"])
                 ledger[key] = (end["elapsed_seconds"], stats)
     require(len(ledger) == 144, "Incomplete historical ledger")
+    return historical_efficiency(ledger, execution, "gpt-6-astra")
+
+
+def historical_efficiency(ledger, execution, model):
     groups = {}
-    for stage in (*stages, "all"):
+    for stage in ("processing", "visualization", "all"):
         rows = [v for k, v in ledger.items() if stage == "all" or k[1] == stage]
         times = sorted(t for t, _ in rows)
+        totals = sum((s for _, s in rows), Counter())
+        for key in ("cached", "uncached", "output", "checks"):
+            totals.setdefault(key, 0)
         groups[stage] = dict(n=len(rows), missing=0, median=round(median(times), 3),
                              mean=round(mean(times), 3), p90=times[ceil(.9*len(times))-1],
-                             **sum((s for _, s in rows), Counter()))
-    pricing = add_estimates("gpt-6-astra", groups)
+                             **totals)
+    pricing = add_estimates(model, groups)
     pricing["as_of"] = "2026-12-29"
     generation = round(sum(t for t, _ in ledger.values()), 3)
     return dict(timing=groups, pricing=pricing,
@@ -211,21 +219,116 @@ def historical_astra(runs, audit):
                              total_seconds=None, reconstructed=True))
 
 
+def clock_seconds(clock):
+    return sum(int(n) * 60**i for i, n in enumerate(reversed(clock.split(":"))))
+
+
+def k3_direct_execution(folder):
+    """Recover one execution interval per workflow from the archived serial and retry logs."""
+    files = ("execution-attempt1.log", "execution-attempt3.log", "execution-attempt4.log",
+             "execution.log", "execution-recovery-120-130/recovery.log",
+             "execution-recovery-segments/recovery.log")
+    raw = [(folder / f).read_bytes() for f in files]
+    # The retry boundaries and exceptional record below apply to these exact logs only.
+    require(sha256(b"".join(raw)).hexdigest() ==
+            "c7b4b35406ad31374f671cb098fecf3d3589b373a81ec85049c7c151210d1420", "Review K3 recovery clocks")
+    logs = [b.decode(errors="replace") for b in raw]
+    seconds = 0
+    for log, stop in zip(logs, (3, 19, 118, 119)):
+        # First completion, not the repeated progress line on interrupt.
+        seconds += clock_seconds(re.search(rf"\b{stop}/432 \[([\d:]+)", log)[1])
+
+    # The first recovery driver buffered START/END *after* each subprocess.
+    # Count one completed progress clock per invocation; omit the zero-time cache skip.
+    early = []
+    for block in logs[4].split("0/1 [00:00")[1:]:
+        ticks = re.findall(r"1/1 \[([\d:]+)", block)
+        if ticks and ticks[-1] != "00:00":
+            early.append(clock_seconds(ticks[-1]))
+    require(len(early) == 91, "Incomplete K3 records 120–210")
+    # The final driver used zero-based indices. Ignore the superseded 301–432
+    # batch and use the last successful clock per index for overlapping retries.
+    late = logs[5]
+    durations = {}
+    for block in (late[:late.index("START index=299")], late[late.rindex("START index=300"):]):
+        for tick, index in re.findall(r"1/1 \[([\d:]+)|END index=(\d+) returncode=0", block):
+            if tick:
+                duration = clock_seconds(tick)
+            else:
+                durations[int(index)] = duration
+    # Record 300 has output but no final progress line. Pin original input/output
+    # file timestamps (2026-10-01 22:26:24.809–22:26:56.521 UTC), not restore mtimes.
+    durations[299] = 31.712
+    require(set(durations) == set(range(210, 432)), "Incomplete K3 records 211–432")
+    return seconds + sum(early) + sum(durations.values())
+
+
+def historical_k3(runs, audit):
+    folder = runs / audit["run"]["run_id"]
+    direct = audit["model"].get("tools") == "none"
+    manifest = folder / ("execution_manifest.json" if direct else "execution_manifest_t1.json")
+    require(sha256(manifest.read_bytes()).hexdigest() == audit["run"]["execution_manifest_sha256"],
+            "Wrong K3 execution manifest")
+    ledger = {}
+    if direct:
+        for call in map(json.loads, (folder / "api_calls.jsonl").read_text().splitlines()):
+            key = call["uid"], call["stage"]
+            u = call["usage"]
+            cached = u.get("prompt_tokens_details", {}).get("cached_tokens", 0)
+            require(call["model"] == "k3" and key not in ledger and 0 <= cached <= u["prompt_tokens"]
+                    and cached == u.get("cached_tokens", 0)
+                    and u["prompt_tokens"] + u["completion_tokens"] == u["total_tokens"], "K3 usage mismatch")
+            ledger[key] = (call["elapsed_seconds"], Counter(requests=1, cached=cached,
+                           uncached=u["prompt_tokens"] - cached, output=u["completion_tokens"]))
+        execution = k3_direct_execution(folder)
+    else:
+        events = defaultdict(list)
+        for event in map(json.loads, (folder / "events.jsonl").read_text().splitlines()):
+            events[event["uid"], event["stage"]].append(event)
+        for task in read(folder / "assembly_manifest.json")["tasks"]:
+            uid = task["uid"]
+            for stage, snapshot in task["stages"].items():
+                rows = events[uid, stage]
+                end, = [e for e in rows if e["type"] == "session_ended"]
+                require(snapshot["status"] == "assembled" and end["terminal"]["sha256"] == snapshot["snapshot_sha256"],
+                        "K3 submission mismatch")
+                path = folder / "private/transcripts" / uid / (stage + ".jsonl")
+                records = [json.loads(s) for s in path.read_text().splitlines() if s.startswith("{")]
+                result, = [r for r in records if r["type"] == "result"]
+                usage = result["usage"]
+                # Streamed blocks repeat message IDs. The CLI reports cumulative input
+                # once per session. The transport also saw output for three extra calls.
+                messages = {r["message"]["id"] for r in records if r["type"] == "assistant"
+                            and r["message"]["model"] == "k3"}
+                counts = Counter(e["type"] for e in rows)
+                output = sum(e["completion_tokens"] for e in rows if e["type"] == "model_usage")
+                require(set(result["modelUsage"]) == {"k3"} and usage["cache_creation_input_tokens"] == 0
+                        and usage["output_tokens"] <= output
+                        and len(messages) <= counts["model_usage"] <= counts["model_request"], "K3 usage mismatch")
+                ledger[uid, stage] = (end["elapsed_seconds"], Counter(
+                    requests=counts["model_request"], checks=counts["check_reserved"],
+                    recorded=len(messages), output_only=counts["model_usage"] - len(messages),
+                    unknown=counts["model_request"] - counts["model_usage"],
+                    uncached=usage["input_tokens"], cached=usage["cache_read_input_tokens"], output=output))
+        log = (folder / "execution_t1.log").read_text(errors="replace")
+        ticks = re.findall(r"(\d+)/72 \[([\d:]+)", log)
+        require(read(manifest)["exit_code"] == 0 and [int(i) for i, _ in ticks] == [*range(73), 72],
+                "Incomplete K3 serial execution")
+        execution = clock_seconds(ticks[-1][1])
+    uids = {uid for uid, _ in ledger}
+    require(len(uids) == audit["run"]["execution_records"] and
+            set(ledger) == {(uid, s) for uid in uids for s in ("processing", "visualization")}, "K3 coverage")
+    return historical_efficiency(ledger, execution, "k3")
+
+
 def historical_scores(runs=None):
-    """Build historical scores, adding Astra efficiency only with private logs."""
+    """Build historical scores, adding efficiency only with private logs."""
     board = read(DATA / "leaderboard.json")
     rows = board["rows"] + board["archived_rows"]
-    qwen = read(DATA / "qwen38-audit.json")
-    require(qwen["selection_sha256"] == sha256((DATA / "lite72-candidate-v1.json").read_bytes()).hexdigest()
-            and qwen["lite_candidate"]["n"] == 72, "Wrong Qwen Lite selection")
-    # The original v1 comparison was a projection of the Full-432 run.
-    rows.append(dict(qwen["lite_candidate"], id="qwen-v1", audit="data/qwen38-audit.json",
-                     label="Qwen3.8-27B Q4_K_M", source="independent-local"))
     require(len({r["id"] for r in rows}) == len(rows), "Duplicate historical row")
     agents = {
         "gpt6-lite72-v2-selection": ("Lite-72 v2", "GPT-6 Astra Medium", "Codex · T1"),
         "claude-code-k3-lite72": ("Lite-72 v1", "Kimi K3", "Claude Code · T1"),
-        "qwen-v1": ("Lite-72 v1", "Qwen3.8-27B Q4_K_M", "No tools · Full subset"),
     }
     for row in rows:
         # These two historical v2 rows remain in the archive only.
@@ -248,13 +351,15 @@ def historical_scores(runs=None):
             audit = read(ROOT / "docs" / row["audit"])
             if row["id"] == "gpt6-lite72-v2-selection" and runs is not None:
                 metadata.update(historical_astra(runs, audit))
+            if row["id"] in {"kimi-k3", "claude-code-k3-lite72"} and runs is not None:
+                metadata.update(historical_k3(runs, audit))
             # Use the generation request or observed harness, never the judge or protocol target.
             model = audit.get("model", {})
             effort = model.get("harness_effort_observed") or model.get("generation_reasoning_effort")
             if effort:
                 metadata["effort"] = effort.title()
             if "full" in audit:
-                values = audit["lite_candidate" if row["id"] == "qwen-v1" else "full"]
+                values = audit["full"]
                 eligible = values["vi_eligible_n"]
             else:
                 values = audit["metrics"]

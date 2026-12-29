@@ -27,7 +27,7 @@ const definitions = {
   "Processing no error": "Percentage of processing tasks that ran without crashing, even if the results were wrong.",
   VIscore: "Agreement with reference data products, from 0 to 1. Only eligible successful runs count (n).",
   "Visualization no error": "Percentage of plotting tasks that ran without crashing, even if the plot was missing or incorrect.",
-  "Avg s/task": "Generation plus final execution time in seconds, minus documented stalls, divided by all 144 tasks.",
+  "Avg s/task": "Generation plus final execution in seconds, excluding documented stalls, divided by 144 Lite or 864 Full tasks.",
   "Est. $/task": "Estimated generation cost per task in USD, based on recorded tokens and standard API prices.",
   Minor: "Percentage of all plot outcomes judged to have only minor errors.",
   Major: "Percentage of all plot outcomes judged to contain a major error.",
@@ -41,13 +41,13 @@ const definitions = {
   "Time series": "Scores for tasks that analyze how observations change over time.",
   Generation: "Time spent generating code, including tool calls and candidate checks.",
   Execution: "Time spent running the final submissions and reference code.",
-  "Adjusted total": "Wall time minus documented waits for harness approval or blocked references.",
+  "Adjusted total": "Generation plus execution, excluding documented waits. Historical totals use recorded intervals.",
   "Excluded waits": "Documented time waiting for harness approval or a blocked reference.",
   "Wall time": "Elapsed time from the start of generation through final execution, before judging.",
   Input: "USD per million uncached input tokens.",
   "Cache hit": "USD per million input tokens reused from the provider’s cache.",
   Output: "USD per million output tokens, including reasoning tokens.",
-  "Est. run total": "Estimated API cost in USD for all 144 generation tasks, excluding execution and judging.",
+  "Est. run total": "Estimated API cost in USD for the entire generation run, excluding execution and judging.",
   "Rates checked": "Date the API prices were checked. Follow the date to the provider’s pricing page.",
   Median: "Half of tasks finished or stopped generation within this time.",
   P90: "90% of tasks finished or stopped generation within this time.",
@@ -109,7 +109,7 @@ function leaderboard() {
   $("#scores").innerHTML = table(head, rows);
   $("#historical-note").hidden = columns !== scoreColumns || !sorted.some(m => m.elapsed?.reconstructed);
   $("#score-note").textContent = columns === scoreColumns ?
-    "Time includes generation and final execution, excluding documented stalls. Cost uses standard API rates for generation only. Both averages use 144 tasks. A dash means unavailable." :
+    "Time includes generation and final execution. Cost covers generation only. Averages use 144 Lite or 864 Full tasks. A dash means unavailable." :
     "VisFail means the code ran but did not produce exactly one plot. Crash includes missing plot submissions. For published references, Crash is 100% minus Visualization no error; the original percentages may not sum to 100%.";
 }
 

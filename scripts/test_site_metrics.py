@@ -12,10 +12,11 @@ class SiteMetricsTests(unittest.TestCase):
                 self.assertNotIn("elapsed", row)
                 continue
             t = row["elapsed"]
+            n = 2 * row["workflows"]
             if t.get("reconstructed"):
-                self.assertEqual(row["name"], "GPT-6 Astra Medium")
+                self.assertIn(row["name"], {"GPT-6 Astra Medium", "Kimi K3"})
                 self.assertIsNone(t["total_seconds"])
-                self.assertAlmostEqual(t["generation_seconds"], row["timing"]["all"]["mean"] * 144, delta=.073)
+                self.assertAlmostEqual(t["generation_seconds"] / n, row["timing"]["all"]["mean"], delta=.001)
             else:
                 self.assertGreaterEqual(t["generation_seconds"], t["active_generation_seconds"])
                 self.assertAlmostEqual(t["total_seconds"] - t["harness_wait_seconds"]
@@ -23,7 +24,7 @@ class SiteMetricsTests(unittest.TestCase):
             self.assertGreater(t["execution_seconds"], 0)
             self.assertAlmostEqual(t["generation_seconds"] + t["execution_seconds"],
                                    t["adjusted_seconds"], delta=.002)
-            self.assertAlmostEqual(t["adjusted_seconds"]/144, t["adjusted_seconds_per_task"], delta=.001)
+            self.assertAlmostEqual(t["adjusted_seconds"]/n, t["adjusted_seconds_per_task"], delta=.001)
 
     def test_standard_api_estimates(self):
         for row in read(ROOT / "site/metrics.json"):
@@ -59,6 +60,19 @@ class SiteMetricsTests(unittest.TestCase):
         self.assertEqual(direct["effort"], "Low")
         self.assertEqual(read(ROOT / direct["source"])["model"]["generation_reasoning_effort"], "low")
 
+    def test_k3_reconstructed_efficiency(self):
+        rows = read(ROOT / "site/metrics.json")
+        direct, = [r for r in rows if r["name"] == "Kimi K3" and r["track"] == "No tools"]
+        agent, = [r for r in rows if r["name"] == "Kimi K3" and r["track"] == "Claude Code · T1"]
+        self.assertEqual(direct["timing"]["all"]["requests"], 864)
+        self.assertAlmostEqual(direct["elapsed"]["execution_seconds"], 89861.712)
+        self.assertAlmostEqual(direct["timing"]["all"]["estimated_usd"], 10.0247058)
+        self.assertEqual(agent["elapsed"]["execution_seconds"], 14793)
+        usage = agent["timing"]["all"]
+        self.assertEqual(usage["requests"], usage["recorded"] + usage["output_only"] + usage["unknown"])
+        self.assertEqual((usage["recorded"], usage["output_only"], usage["unknown"]), (1057, 3, 9))
+        self.assertAlmostEqual(usage["estimated_usd"], 11.7234057)
+
     def test_historical_astra_efficiency(self):
         row, = [r for r in read(ROOT / "site/metrics.json") if r["name"] == "GPT-6 Astra Medium"]
         self.assertTrue(row["elapsed"]["reconstructed"])
@@ -74,15 +88,15 @@ class SiteMetricsTests(unittest.TestCase):
     def test_historical_coverage(self):
         rows = list(historical_scores())
         self.assertEqual(Counter(r["suite"] for r in rows),
-                         {"Full-432": 10, "Lite-72 v2": 1, "Lite-72 v1": 2})
+                         {"Full-432": 10, "Lite-72 v2": 1, "Lite-72 v1": 1})
         published = read(ROOT / "site/metrics.json")
-        for name in ("Qwen3.8-27B Q4_K_M", "Kimi K3"):
-            self.assertCountEqual([r["suite"] for r in published if r["name"] == name],
-                                  ["Full-432", "Lite-72 v1"])
+        self.assertEqual([r["suite"] for r in published if r["name"].startswith("Qwen3.8")], ["Full-432"])
+        self.assertCountEqual([r["suite"] for r in published if r["name"] == "Kimi K3"],
+                              ["Full-432", "Lite-72 v1"])
         for r in rows:
             actual, = [row for row in published if row["source"] == r["source"] and row["name"] == r["name"]
                        and row["suite"] == r["suite"]]
-            if r["name"] == "GPT-6 Astra Medium":
+            if r["name"] in {"GPT-6 Astra Medium", "Kimi K3"}:
                 actual = {k: v for k, v in actual.items() if k not in ("timing", "pricing", "elapsed")}
             self.assertEqual(actual, r)
             self.assertNotIn("domains", r)
