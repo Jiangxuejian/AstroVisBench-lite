@@ -504,6 +504,14 @@
     "workflows": 72
   },
   {
+    "elapsed": {
+      "adjusted_seconds": 48689.917,
+      "adjusted_seconds_per_task": 338.124,
+      "execution_seconds": 19696,
+      "generation_seconds": 28993.917,
+      "reconstructed": true,
+      "total_seconds": null
+    },
     "eligible": 40,
     "metrics": {
       "CorrectV %": 25.925925925925927,
@@ -516,12 +524,73 @@
       "Visualization No Error %": 83.33333333333333
     },
     "name": "GPT-6 Astra Medium",
+    "pricing": {
+      "as_of": "2026-12-29",
+      "model_id": "gpt-6-astra",
+      "source": "https://developers.openai.com/api/docs/models/gpt-6-astra",
+      "usd_per_million": {
+        "cached": 1,
+        "output": 50,
+        "uncached": 10
+      }
+    },
     "source": "docs/data/gpt6-v2-selection-audit.json",
     "suite": "Lite-72 v2",
+    "timing": {
+      "all": {
+        "cached": 11778688,
+        "checks": 166,
+        "estimated_usd": 45.345518,
+        "estimated_usd_per_task": 0.3148994305555556,
+        "mean": 201.347,
+        "median": 112.987,
+        "missing": 0,
+        "n": 144,
+        "output": 195500,
+        "p90": 586.03,
+        "recorded": 1590,
+        "requests": 1597,
+        "uncached": 2379183,
+        "unknown": 7
+      },
+      "processing": {
+        "cached": 5939072,
+        "checks": 85,
+        "estimated_usd": 23.736642,
+        "estimated_usd_per_task": 0.32967558333333336,
+        "mean": 197.412,
+        "median": 114.081,
+        "missing": 0,
+        "n": 72,
+        "output": 110624,
+        "p90": 566.619,
+        "recorded": 799,
+        "requests": 804,
+        "uncached": 1226637,
+        "unknown": 5
+      },
+      "visualization": {
+        "cached": 5839616,
+        "checks": 81,
+        "estimated_usd": 21.608876,
+        "estimated_usd_per_task": 0.30012327777777775,
+        "mean": 205.281,
+        "median": 110.913,
+        "missing": 0,
+        "n": 72,
+        "output": 84876,
+        "p90": 630.402,
+        "recorded": 791,
+        "requests": 793,
+        "uncached": 1152546,
+        "unknown": 2
+      }
+    },
     "track": "Codex \u00b7 T1",
     "workflows": 72
   },
   {
+    "effort": "Low",
     "eligible": 113,
     "metrics": {
       "CorrectV %": 16.049382716049383,

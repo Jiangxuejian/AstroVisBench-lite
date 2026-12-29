@@ -45,6 +45,7 @@
       <div class="frame" tabindex="0" role="region" aria-label="Sortable model results"><table id="scores"></table></div>
       <div id="run-info" aria-hidden="true" hidden></div>
       <p id="score-note" class="note"></p>
+      <p id="historical-note" class="note" hidden>† GPT-6 Astra Medium: <a href="#efficiency">time reconstructed from two runs</a>; <a href="#cost">cost covers 1,590 of 1,597 requests</a>.</p>
     </section>
     <section id="domains">
       <div class="heading"><h2>Performance by domain</h2>
@@ -59,12 +60,14 @@
       <p class="sub">Wall time runs from the first generation stage through final execution, before judging. The leaderboard divides adjusted time by all 144 tasks, including failures.</p>
       <div class="frame" tabindex="0" role="region" aria-label="Generation and execution times"><table id="elapsed"></table></div>
       <p class="note">We subtract only documented waits for harness approval or a blocked reference. Model calls, checks, restarts and reference execution still count. Times are rounded to the nearest minute.</p>
+      <p class="note">† GPT-6 Astra Medium (historical v2) combines 65 original workflows and seven supplements. Its total sums active generation and execution log intervals. There is no single wall clock for this selection.</p>
     </section>
     <section id="cost">
       <div class="heading"><h2>Estimated API cost</h2></div>
       <p class="sub">Standard USD rates per million tokens applied to recorded generation usage. Select a date to see the provider’s prices.</p>
       <div class="frame" tabindex="0" role="region" aria-label="API prices and estimated generation costs"><table id="prices"></table></div>
       <p class="note">Estimates use uncached input, cache hits and output, including reasoning tokens. They exclude execution compute and judging. These are API equivalents, not subscription charges or invoices.</p>
+      <p class="note">† GPT-6 Astra Medium: partial estimate from 1,590 of 1,597 requests. Seven failed requests had no reported usage. Their budget reservations are not treated as billed tokens.</p>
     </section>
     <section id="generation">
       <div class="heading"><h2>Active generation by stage</h2>
