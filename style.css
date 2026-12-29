@@ -62,7 +62,7 @@ small{font-size:12px;font-weight:500;color:var(--muted)}
 .rank{display:inline-block;color:#767e96;font-size:14px;width:30px;font-weight:500}
 .bar{display:inline-block;width:clamp(55px,7vw,95px);height:8px;background:#efeff9;border-radius:5px;vertical-align:middle;margin-right:9px;overflow:hidden}
 .bar i{display:block;height:100%;border-radius:5px;background:#6861e3}
-td strong{color:#4942bd}
+.bar + strong{display:inline-block;min-width:6.5ch;text-align:right;color:#4942bd}
 .sub,.note,article p,footer{font-size:14px;color:var(--muted)}
 .note{margin-top:8px}
 .note+.note{margin-top:4px}
