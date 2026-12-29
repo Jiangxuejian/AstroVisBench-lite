@@ -23,6 +23,7 @@ MODELS = {
     "scores-sol-high.json": "GPT-6.2 Sol",
     "scores-kimi-k31-pro-high.json": "Kimi K3.1 Pro",
     "scores-luna-max.json": "GPT-6 Luna",
+    "scores-qwen4-35b-a3b.json": "Qwen4-35B-A3B UD-IQ4_XS",
 }
 
 # Standard, non-batch API equivalents, in USD per million tokens.
@@ -472,7 +473,8 @@ def aggregate(runs, filename, name):
             and isclose(mean(vi), score["metrics"]["VIscore"]), "Score breakdown mismatch")
     for key, count in [("processed", "processing_no_error"), ("plotted", "visualization_no_error")]:
         require(sum(d[key] for d in breakdown.values()) == score["counts"][count], count)
-    return dict(name=name, effort=score["model"]["reasoning_effort"].title(),
+    effort = "Thinking off" if score["model"].get("thinking") is False else score["model"]["reasoning_effort"].title()
+    return dict(name=name, effort=effort,
                 suite="Lite-72 v2.1", track="Claude Code · T1" if claude else "Codex · T1",
                 workflows=72,
                 source=str((SCORES / filename).relative_to(ROOT)), metrics=score["metrics"],

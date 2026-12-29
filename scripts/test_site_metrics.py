@@ -31,6 +31,11 @@ class SiteMetricsTests(unittest.TestCase):
             if "timing" not in row:
                 self.assertNotIn("pricing", row)
                 continue
+            if row["pricing"] is None:
+                self.assertTrue(read(ROOT / row["source"])["model"]["provider"].startswith("local "))
+                for stage in row["timing"].values():
+                    self.assertNotIn("estimated_usd_per_task", stage)
+                continue
             rates = row["pricing"]["usd_per_million"]
             self.assertEqual(set(rates), {"uncached", "cached", "output"})
             for t in row["timing"].values():
@@ -39,6 +44,16 @@ class SiteMetricsTests(unittest.TestCase):
                 self.assertAlmostEqual(total / t["n"], t["estimated_usd_per_task"])
             splits = sum(row["timing"][s]["estimated_usd"] for s in ("processing", "visualization"))
             self.assertAlmostEqual(splits, row["timing"]["all"]["estimated_usd"])
+
+    def test_local_qwen4(self):
+        row, = [r for r in read(ROOT / "site/metrics.json") if r["name"].startswith("Qwen4")]
+        self.assertEqual((row["suite"], row["track"], row["effort"]), ("Lite-72 v2.1", "Codex · T1", "Thinking off"))
+        self.assertIsNone(row["pricing"])
+        self.assertEqual(row["eligible"], 28)
+        self.assertEqual(sum(row["trials"].values()), 216)
+        self.assertEqual(sum(d["correct"] for d in row["domains"].values()), 22)
+        self.assertEqual(row["timing"]["processing"]["missing"], 2)
+        self.assertEqual(row["timing"]["visualization"]["missing"], 0)
 
     def test_kimi_pro_uses_claude_code(self):
         rows = read(ROOT / "site/metrics.json")

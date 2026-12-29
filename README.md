@@ -23,6 +23,7 @@ the official leaderboard.
 | GPT-6.2 Sol High + Codex | 75.00% | 0.6715 | 98.61% | 35.19% |
 | Kimi K3.1 Pro High + Claude Code | 75.00% | 0.6011 | 95.83% | 27.78% |
 | GPT-6 Luna Max + Codex | 50.00% | 0.6593 | 88.89% | 20.83% |
+| Qwen4-35B-A3B UD-IQ4_XS + Codex | 47.22% | 0.8304 | 72.22% | 10.19% |
 
 [Full v2.1 scores and judge details](docs/leaderboards/lite72-v2.1/README.md).
 
@@ -45,7 +46,7 @@ separately and does not affect the order.
 
 Full-benchmark and Lite runs differ in tasks, tools and judging; this is not
 a controlled ranking. `(lite-bench v2.1)` marks the frozen-first subset.
-Qwen's recovery run includes extra attempts.
+The historical Qwen3.8 recovery run includes extra attempts.
 See the [tables, metric definitions and limitations](docs/index.md).
 
 ## Run Lite-72 frozen-first v2.1
