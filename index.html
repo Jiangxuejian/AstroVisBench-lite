@@ -66,7 +66,7 @@
       <div class="heading"><h2>Estimated API cost</h2></div>
       <p class="sub">Standard USD rates per million tokens applied to recorded generation usage. Select a date to see the provider’s prices.</p>
       <div class="frame" tabindex="0" role="region" aria-label="API prices and estimated generation costs"><table id="prices"></table></div>
-      <p class="note">Estimates use uncached input, cache hits and output, including reasoning tokens. They exclude execution compute and judging. These are API equivalents, not subscription charges or invoices.</p>
+      <p class="note">Estimates use uncached input, cache hits and output, including reasoning tokens. They exclude execution compute and judging. These are API equivalents, not subscription charges or invoices. Qwen4 ran locally, so no API price is shown.</p>
       <p class="note">† K3 uses standard API equivalents. Claude Code recorded full usage for 1,057 of 1,069 requests, output only for three and no usage for nine. Astra Medium recorded 1,590 of 1,597.</p>
     </section>
     <section id="generation">
@@ -84,7 +84,7 @@
         <article><h3>What counts as success?</h3><p>Each workflow pairs a processing task with a plotting task. No error means execution succeeded. VIscore measures agreement with reference data products only for eligible successful runs. It ranges from 0 to 1.</p></article>
         <article><h3>How are plots judged?</h3><p>CorrectV is the share of error-free outcomes, including failures in the denominator. Independent runs use three judgments per workflow: 216 outcomes for Lite and 1,296 for Full. Published rows reproduce the original leaderboard snapshot.</p></article>
         <article><h3>Are the runs comparable?</h3><p>Lite versions use different selections or inputs. T1 allows bounded tools. Historical VI coverage is incomplete.</p></article>
-        <article><h3>What changed in v2.1?</h3><p>Only Task 219 requires live data. Kimi K3.1 Pro used Claude Code 2.1.358; the GPT runs used Codex CLI 0.177.4. All used GPT-6.3 Astra (xhigh) as judge, the same alias as the Astra solver. Luna used revised tool examples. Missing submissions count against the affected stage.</p></article>
+        <article><h3>What changed in v2.1?</h3><p>Only Task 219 requires live data. Kimi K3.1 Pro used Claude Code 2.1.358; GPT and Qwen4 used Codex CLI 0.177.4. All used GPT-6.3 Astra (xhigh) as judge, the same alias as the Astra solver. Luna used revised tool examples. Missing submissions count against the affected stage.</p></article>
       </div>
       <div class="links">
         <a href="https://github.com/Jiangxuejian/AstroVisBench-lite/blob/main/docs/leaderboards/lite72-v2.1/README.md">Run records ↗</a>

@@ -504,6 +504,117 @@
     "workflows": 72
   },
   {
+    "date": "2026-12-29",
+    "domains": {
+      "Cosmology and large-scale structure": {
+        "correct": 0,
+        "plotted": 10,
+        "processed": 5
+      },
+      "Image processing": {
+        "correct": 4,
+        "plotted": 9,
+        "processed": 8
+      },
+      "Photometry": {
+        "correct": 6,
+        "plotted": 8,
+        "processed": 5
+      },
+      "Simulation and modeling": {
+        "correct": 3,
+        "plotted": 11,
+        "processed": 7
+      },
+      "Spectroscopy": {
+        "correct": 3,
+        "plotted": 8,
+        "processed": 4
+      },
+      "Time-series analysis": {
+        "correct": 6,
+        "plotted": 6,
+        "processed": 5
+      }
+    },
+    "effort": "Thinking off",
+    "elapsed": {
+      "active_generation_seconds": 12655.242,
+      "adjusted_seconds": 17859.977,
+      "adjusted_seconds_per_task": 124.028,
+      "execution_finished_utc": "2026-12-29T14:36:30Z",
+      "execution_seconds": 4832.272,
+      "first_stage_utc": "2026-12-29T09:38:50.022941+00:00",
+      "generation_seconds": 13027.705,
+      "harness_wait_seconds": 0,
+      "last_stage_utc": "2026-12-29T13:15:57.728117+00:00",
+      "reference_wait_seconds": 0,
+      "total_seconds": 17859.977
+    },
+    "eligible": 28,
+    "metrics": {
+      "CorrectV %": 10.185185185185185,
+      "Crash %": 27.77777777777778,
+      "MaE %": 27.314814814814813,
+      "MiE %": 20.833333333333332,
+      "Processing No Error %": 47.22222222222222,
+      "VIscore": 0.8303571428571429,
+      "VisFail %": 13.88888888888889,
+      "Visualization No Error %": 72.22222222222223
+    },
+    "name": "Qwen4-35B-A3B UD-IQ4_XS",
+    "pricing": null,
+    "source": "docs/leaderboards/lite72-v2.1/scores-qwen4-35b-a3b.json",
+    "suite": "Lite-72 v2.1",
+    "timing": {
+      "all": {
+        "cached": 9236583,
+        "checks": 292,
+        "mean": 87.884,
+        "median": 64.414,
+        "missing": 2,
+        "n": 144,
+        "output": 318415,
+        "p90": 140.013,
+        "requests": 1453,
+        "uncached": 1259146
+      },
+      "processing": {
+        "cached": 4800502,
+        "checks": 166,
+        "mean": 81.192,
+        "median": 70.28,
+        "missing": 2,
+        "n": 72,
+        "output": 177669,
+        "p90": 136.694,
+        "requests": 764,
+        "uncached": 610040
+      },
+      "visualization": {
+        "cached": 4436081,
+        "checks": 126,
+        "mean": 94.575,
+        "median": 53.078,
+        "missing": 0,
+        "n": 72,
+        "output": 140746,
+        "p90": 150.684,
+        "requests": 689,
+        "uncached": 649106
+      }
+    },
+    "track": "Codex \u00b7 T1",
+    "trials": {
+      "Crash": 60,
+      "Major Error": 59,
+      "Minor Error": 45,
+      "No Error": 22,
+      "VisFail": 30
+    },
+    "workflows": 72
+  },
+  {
     "elapsed": {
       "adjusted_seconds": 48689.917,
       "adjusted_seconds_per_task": 338.124,
