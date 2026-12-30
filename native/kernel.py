@@ -14,7 +14,12 @@ def save(p, obj):
 
 
 def sha(p):
-    return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+    # Tasks 30 and 31 share a ~2 GB FITS seed. Do not buffer it just to hash it.
+    h = hashlib.sha256()
+    with Path(p).open("rb") as source:
+        for block in iter(lambda: source.read(4 * 1024 * 1024), b""):
+            h.update(block)
+    return h.hexdigest()
 
 
 def kernel_entry():

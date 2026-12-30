@@ -1,4 +1,4 @@
-pip install astropy-iers-data
+pip install astropy-iers-data==0.2026.9.14.0.56.43
 pip install certifi
 pip install mpi4py
 pip install importlib

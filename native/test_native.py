@@ -27,7 +27,10 @@ def send(**d):
 resume='--resume' in args
 sid=arg('--resume' if resume else '--session-id')
 tools=arg('--allowedTools').split(',')
-send(type='system',subtype='init',session_id=sid,model=arg('--model'),tools=tools)
+plugins=[dict(name='cc-plugin-'+n,path='builtin',source='cc-plugin-'+n+'@builtin')
+         for n in ['agents-md','privacy','plugin-authoring','flag-gate','flag','verbs']]
+send(type='system',subtype='init',session_id=sid,model=arg('--model'),tools=tools,
+     plugins=plugins,apiKeySource='none')
 send(type='assistant',message=dict(id='msg',model=arg('--model'),usage=dict(output_tokens=31)))
 if not resume:
     send(type='rate_limit_event',rate_limit_info=dict(status='rejected',resetsAt=1))
@@ -45,6 +48,51 @@ else:
 
 
 class Tests(unittest.TestCase):
+    def test_streamed_seed_hash(self):
+        import hashlib
+
+        import kernel
+
+        data = b"FITS" * (1024 * 1024 + 1)
+        seed = self.root / "fixture.fits"
+        seed.write_bytes(data)
+        with patch.object(Path, "read_bytes", side_effect=AssertionError("whole file read")):
+            self.assertEqual(kernel.sha(seed), hashlib.sha256(data).hexdigest())
+
+    def test_builtin_only(self):
+        plugin = {"name": "cc-plugin-privacy", "source": "cc-plugin-privacy@builtin", "path": "builtin"}
+        self.assertEqual(claude.validate_init_sources({"plugins": [plugin]}), [plugin["name"]])
+        self.assertEqual(claude.validate_init_sources({}), [])
+        for bad in (
+            None,
+            ["builtin"],
+            [plugin, plugin],
+            [plugin, {}],
+            [dict(plugin, path="/external")],
+            [dict(plugin, source="another@builtin")],
+            [dict(plugin, source="cc-plugin-privacy@marketplace")],
+            [dict(plugin, name="unreviewed", source="unreviewed@builtin")],
+        ):
+            with self.subTest(bad=bad), self.assertRaises(RuntimeError):
+                claude.validate_init_sources({"plugins": bad})
+        with self.assertRaisesRegex(RuntimeError, "API key source"):
+            claude.validate_init_sources({"plugins": [plugin], "apiKeySource": "ANTHROPIC_API_KEY"})
+
+    def test_iers_lock(self):
+        import prepare
+
+        with (
+            patch("prepare.read", return_value={"iers_b_sha256": "pinned"}),
+            patch(
+                "prepare.subprocess.check_output", return_value="0.2026.9.14.0.56.43 pinned"
+            ) as output,
+        ):
+            prepare.verify_iers("python", Path("."))
+            for wrong in ["latest pinned", "0.2026.9.14.0.56.43 different"]:
+                output.return_value = wrong
+                with self.assertRaisesRegex(RuntimeError, "Wrong IERS"):
+                    prepare.verify_iers("python", Path("."))
+
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)

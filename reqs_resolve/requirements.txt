@@ -27,6 +27,7 @@ astrodata==2.10.1
 astrodendro==0.3.1
 astroML==1.0.2.post1
 astropy==6.1.7
+astropy-iers-data==0.2026.9.14.0.56.43
 astropy_healpix==1.1.2
 astroquery==0.4.7
 astroscrappy==1.2.0

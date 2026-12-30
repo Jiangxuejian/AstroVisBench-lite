@@ -7,6 +7,7 @@ import os
 import shutil
 import sys
 import tarfile
+import tempfile
 import time
 from pathlib import Path
 
@@ -28,6 +29,7 @@ from prepare import (
 )
 
 TRACK = "T1-Native-Claude-v1"
+VERSION = "1.1.0"
 FILES = (
     "run_manifest.json",
     "suite_manifest.json",
@@ -198,6 +200,7 @@ def generate(run, resume):
             {
                 "track": TRACK,
                 "strict_eligible": False,
+                "native_version": VERSION,
                 "suite": "lite72-frozen-first-v2.1",
                 "data_manifest": BUNDLE,
                 "revision": revision(),
@@ -210,6 +213,13 @@ def generate(run, resume):
                     "machine": os.uname().machine,
                     "kernel": os.uname().release,
                     "operator_python": sys.version,
+                    "linux_memory_kib": {
+                        k.rstrip(":"): int(v)
+                        for k, v, *_ in (
+                            line.split() for line in Path("/proc/meminfo").read_text().splitlines()
+                        )
+                        if k in ("MemTotal:", "SwapTotal:")
+                    },
                 },
                 "targets": LIMITS,
                 "provider_accounting": "visible CLI events only; hidden requests, retries and reasoning unverified",
@@ -297,6 +307,7 @@ def package(run):
 def main():
     os.umask(0o077)
     p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--version", action="version", version=VERSION)
     p.add_argument(
         "command",
         choices=[
@@ -307,10 +318,11 @@ def main():
             "package",
             "doctor",
             "probe",
+            "probe-only",
             "sandbox",
         ],
     )
-    p.add_argument("--run", type=Path, required=True)
+    p.add_argument("--run", type=Path)
     for field in ("data", "dataset", "python"):
         p.add_argument("--" + field, type=Path)
     p.add_argument("--resume-quota", action="store_true")
@@ -320,6 +332,14 @@ def main():
         sys.platform == "linux" and os.getuid() != 0 and __debug__ and shutil.which("bwrap"),
         "Use unprivileged Linux with Bubblewrap, without Python optimization",
     )
+    if a.command == "probe-only":
+        require(a.use_pro and not a.run, "Use probe-only --use-pro without a run directory")
+        with tempfile.TemporaryDirectory() as name:
+            probe_root = Path(name)
+            (probe_root / "private").mkdir()
+            diagnostics.probe(probe_root, claude.identity())
+        return
+    require(a.run, "Specify --run")
     run = a.run.resolve()
     if a.command == "sandbox":
         require(a.python, "Specify --python")

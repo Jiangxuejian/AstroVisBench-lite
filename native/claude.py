@@ -20,6 +20,38 @@ MODEL = "claude-opus-5-6"
 EFFORT = "high"
 PREFIX = "mcp__astrovis_t1__"
 ALLOWED = {PREFIX + n for n in TOOLS}
+BUILTINS = {
+    "cc-plugin-agents-md",
+    "cc-plugin-privacy",
+    "cc-plugin-plugin-authoring",
+    "cc-plugin-flag-gate",
+    "cc-plugin-flag",
+    "cc-plugin-verbs",
+    "cc-plugin-telemetry",
+}
+
+
+def validate_init_sources(event):
+    require(
+        event.get("apiKeySource") in (None, "none"),
+        "Unexpected API key source; use the native Claude Pro login",
+    )
+    plugins = event.get("plugins", [])
+    require(isinstance(plugins, list), "Malformed Claude plugin list")
+    found = set()
+    for item in plugins:
+        require(isinstance(item, dict), "Malformed Claude plugin")
+        name = item.get("name")
+        require(
+            isinstance(name, str)
+            and name in BUILTINS
+            and name not in found
+            and item.get("path") == "builtin"
+            and item.get("source") in ("@builtin", name + "@builtin"),
+            "Unrecognized or external Claude plugin; use a clean profile",
+        )
+        found.add(name)
+    return sorted(found)
 
 
 def environment():
@@ -191,14 +223,12 @@ def supervise(state, child):
                 and set(event["tools"]) == ALLOWED,
                 "Session, model or tools mismatch",
             )
-            require(
-                not event.get("plugins") and event.get("apiKeySource", "none") in (None, "none"),
-                "Unexpected plugin or API key source",
-            )
+            builtins = validate_init_sources(event)
             require(event.get("effort") in (None, EFFORT), "Different effort reported")
             initialized = True
             state.event(
                 "native_init",
+                builtin_plugins=builtins,
                 model=MODEL,
                 effort_requested=EFFORT,
                 effort_reported=event.get("effort"),

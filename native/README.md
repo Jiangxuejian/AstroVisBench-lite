@@ -1,4 +1,4 @@
-# T1 Native · Claude Code + Opus 5.6 High
+# T1 Native 1.1.0 · Claude Code + Opus 5.6 High
 
 Experimental, opt-in track for **Lite-72 v2.1**. Use your own Claude Pro login.
 No API key, proxy, automatic upload or judge. Native results must not enter
@@ -13,7 +13,9 @@ provider budget. Check your plan and disable paid extra usage before launch.
 
 ## Setup
 
-Use a dedicated, unprivileged Linux account with no plugins or custom hooks.
+Use a dedicated, unprivileged Linux account without third-party plugins or custom hooks.
+Reviewed Claude Code built-ins are allowed only with built-in path and source.
+The five-tool allowlist and Pro-only authentication still apply.
 On a Mac, run the harness **and Claude Code** inside a Linux VM; on Windows
 use Linux under WSL2. These platforms need their own smoke checks. Native macOS
 is not supported. Install Bubblewrap as /usr/bin/bwrap, Python 3.10+ with
@@ -23,6 +25,36 @@ Use a disposable VM with no unrelated secrets for untrusted generated code.
 Sign in with [Claude Code](https://code.claude.com/docs/en/authentication).
 Confirm your subscription includes the requested model. The initial CLI target
 is 2.1.358; the harness pins the installed executable after the probe.
+
+### Upgrading from 1.0
+
+Keep your old run untouched. From the new release directory, set BENCH to
+the absolute path to the scientific venv's Python. Install the exact IERS
+tables for the frozen observations. Preparation checks both version and hash.
+
+```sh
+"$BENCH" -m pip install 'astropy-iers-data==0.2026.9.14.0.56.43'
+python3 native/run.py --version
+python3 native/run.py probe-only --use-pro
+```
+
+If that venv has no pip, use `uv pip install --python "$BENCH" 'astropy-iers-data==0.2026.9.14.0.56.43'`.
+The optional probe-only command uses one synthetic subscription session,
+needs no data, and does not approve a benchmark run. To proceed later, reuse
+the restored inputs with a **new** RUN and repeat preparation, preflight and
+the run-specific probe. Never edit the old revision or environment checks.
+
+### Memory
+
+Tasks run one at a time. Aim for 32 GiB RAM available to Linux for the full
+suite; this is planning guidance, not a measured minimum. Tasks 30 and 31 use
+a 2.08 GB FITS cube and build multiple array copies. On a 15 GiB machine try
+16 GiB of SSD swap with other heavy applications closed. Swap is permitted;
+record the configuration. It may slow checks and does not extend timeouts.
+Check `free -h` inside Linux, not just on the host. If preflight still runs out
+of memory, move to a larger machine; do not downsample or skip tasks.
+
+### Prepare a new run
 
 Follow the [v2.1 release setup](../docs/lite72-frozen-first-v2.1.md#before-downloading)
 to restore the data. If using shared storage, copy bundle.json and files/ to

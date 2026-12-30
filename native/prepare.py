@@ -15,6 +15,7 @@ REPO = HERE.parent
 SUITE = REPO / "docs/data/lite72-frozen-first-v2.1.json"
 BUNDLE = "e7da91e28219e4d85e0bb709254d692a5ff40ebd660e1b67d18b30c41e9c93c2"
 STAGES = ("processing", "visualization")
+IERS = "astropy-iers-data==0.2026.9.14.0.56.43"
 SEED = """import os
 import random
 import numpy as np
@@ -122,6 +123,29 @@ def prompts(task):
     return dict(zip(STAGES, calls))
 
 
+def verify_iers(python, data):
+    # Check both the distribution and the exact file the scientific kernel reads.
+    version, actual = subprocess.check_output(
+        [
+            str(python),
+            "-I",
+            "-B",
+            "-c",
+            (
+                "from importlib.metadata import version; from astropy.utils import iers; "
+                "from hashlib import sha256; from pathlib import Path; "
+                "print(version('astropy-iers-data'), sha256(Path(iers.IERS_B_FILE).read_bytes()).hexdigest())"
+            ),
+        ],
+        text=True,
+    ).split()
+    expected = read(data / "files/inputs/adapters/aux-inputs.json")["iers_b_sha256"]
+    require(
+        "astropy-iers-data==" + version == IERS and actual == expected,
+        f"Wrong IERS version or table in {python}; install {IERS} in the scientific venv",
+    )
+
+
 def prepare(run, data, dataset, python):
     tasks = roster()
     suite = read(SUITE)
@@ -137,6 +161,7 @@ def prepare(run, data, dataset, python):
         and (python.parent.parent / "pyvenv.cfg").is_file(),
         "Use a dedicated scientific venv",
     )
+    verify_iers(python, data)
     verify(data)
     rows = {r["uid"]: r for r in read(dataset)}
     profiles = read(HERE / "profiles.json")
