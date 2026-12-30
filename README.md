@@ -1,5 +1,27 @@
 # AstroVisBench independent evaluations
 
+## Start here
+
+Any coding agent can help with setup. The public [T1 Native harness](native/README.md) currently benchmarks Claude Code only.
+
+| Agent under test | T1 Native support |
+| --- | --- |
+| Claude Code + Opus 5.6 High | Experimental · Claude Pro login, no API key · Linux, WSL2 or Linux VM |
+| Codex, Gemini CLI, Kimi Code and others | Not yet supported · each needs a Native adapter |
+
+Copy this prompt into your coding agent:
+
+```text
+Help me set up AstroVisBench Lite-72 v2.1 using T1 Native.
+Read https://github.com/Jiangxuejian/AstroVisBench-lite/blob/main/native/README.md
+Confirm which agent and model I want to test. If unsupported, stop and explain.
+Check my environment and ask before large downloads or subscription use.
+Run probe-only first, then prepare the data and run the reference checks.
+Report any blockers and wait for my approval before benchmark generation.
+```
+
+Native results are separate from the [T1 Strict leaderboard](docs/leaderboards/lite72-v2.1/README.md).
+
 ## TL;DR
 
 - How well can AI analyse astronomical data and make scientifically correct plots?
