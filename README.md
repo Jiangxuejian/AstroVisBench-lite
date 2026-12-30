@@ -2,31 +2,35 @@
 
 ## Start here
 
-Any coding agent can help with setup. The public [T1 Native harness](native/README.md) currently benchmarks Claude Code only.
+**[Download the Lite-72 v2.1 portable ZIP](https://github.com/Jiangxuejian/AstroVisBench-lite/releases/download/lite72-portable-v2.1/AstroVisBench-Lite72-portable.zip)** · 144 prompts · 244 KB
 
-| Agent under test | T1 Native support |
+Use any agent or model on any OS. Unzip the file and give your agent the prompt
+below. Generating answers requires no benchmark installation or astronomy data.
+
+| How to participate | What you need |
 | --- | --- |
-| Claude Code + Opus 5.6 High | Experimental · Claude Pro login, no API key · Linux, WSL2 or Linux VM |
-| Codex, Gemini CLI, Kimi Code and others | Not yet supported · each needs a Native adapter |
+| Informal run · any agent/model | Generate Python, optionally test it locally, and return the code. We handle final execution and judging. |
+| [T1 Native](native/README.md) · Claude Code + Opus 5.6 High | Claude Pro, Linux or Linux VM, local data and sandbox |
 
 Copy this prompt into your coding agent:
 
 ```text
-Help me set up AstroVisBench Lite-72 v2.1 using T1 Native.
-Read https://github.com/Jiangxuejian/AstroVisBench-lite/blob/main/native/README.md
-Confirm which agent and model I want to test. If unsupported, stop and explain.
-Check my environment and ask before large downloads or subscription use.
-Run probe-only first, then prepare the data and run the reference checks.
-Report any blockers and wait for my approval before benchmark generation.
+Read START_HERE.txt. Start with one task pair unless I specify more.
+For each prompt, save Python only in answers/ using the same filename with .py.
+Finish processing before opening visualization. Skip completed answers on resume.
+Use T1 as a guide: if inputs are available, you may run each stage up to
+three times (initial check plus two revisions). Otherwise submit untested code.
+Record the agent, model, settings and checks in answers/run.txt. Zip answers/.
 ```
 
-Native results are separate from the [T1 Strict leaderboard](docs/leaderboards/lite72-v2.1/README.md).
+Return the ZIP privately. Only complete pairs are evaluated.
+[Maintainer instructions](scripts/portable.py) · Informal and Native runs are separate from [T1 Strict](docs/T1_PROTOCOL.md).
 
 ## TL;DR
 
 - How well can AI analyse astronomical data and make scientifically correct plots?
 - **Lite-72** tests 72 workflows: 72 analysis tasks and 72 visualization tasks, selected from the full 432-workflow benchmark.
-- [Lite-72 v2.1 workflow](docs/lite72-frozen-first-v2.1.md) · [Results](docs/index.md) · [Historical v2 data (~9.9 GB)](docs/lite72-data-release.md)
+- [Lite-72 v2.1 workflow](docs/lite72-frozen-first-v2.1.md) · [Results](docs/index.md) · [Historical v2 guide](docs/README.md#run-historical-data-lite-72-v2)
 
 This fork adds independent evaluations and a lower-cost subset to
 [AstroVisBench](https://github.com/NSF-Simons-CosmicAI-Institute/AstroVisBench).
@@ -83,28 +87,6 @@ Native runs report observable usage separately and are not eligible for T1 Stric
 3. Give your coordinator the [v2.1 operator prompt](LITE72_V21_AGENT_PROMPT.md). Preflight both stages before generation. Only Task 219 requires live data during the run; Task 264’s live check is optional.
 
 Do not use the historical v2 bundle or packager for v2.1.
-
-## Run historical-data Lite-72 v2
-
-1. [Download and prepare the data](docs/lite72-data-release.md).
-2. Give your coordinating agent the [benchmark prompt](LITE72_AGENT_PROMPT.md). New runs default to [T1](docs/T1_PROTOCOL.md): bounded tool use with up to three candidate checks per stage.
-3. [Package and submit your results](docs/SUBMIT_RESULTS.md) for maintainer-side scoring. You do not need judge credentials.
-
-Data downloads: [GitHub](https://github.com/Jiangxuejian/AstroVisBench/releases/tag/lite72-data-20261109) · [GitLab](https://gitlab.zhejianglab.com/jiangxuejian/astrovisbench-lite/-/tree/data/lite72-20261109-curated-v1/lite72-data/20261109-curated-v1).
-
-T1 requires verified external controls; otherwise stop and ask. No-tool T0 or
-unverified agent-pilot runs require explicit selection and separate reporting.
-T1 allows up to three provider-error retries per stage within existing budgets,
-and resumption after quota resets. Documented quota/backoff waits do not consume
-stage time; unknown failure usage is conservatively charged, never assumed zero.
-
-Lite-72 spans spectroscopy, photometry, imaging, time series, cosmology and
-simulation/modeling, using provisional notebook-family labels. It is a fixed
-sample, not a replacement for the full benchmark.
-
-Some historical-data v2 tasks still need online services. Keep reference
-solutions hidden from the evaluated model. The old shared data include a
-compact NIRISS variant and should not be used as the v2.1 input snapshot.
 
 [Detailed methods and run records](docs/lite72-v2-historical.md) ·
 [GitLab mirror](https://gitlab.zhejianglab.com/jiangxuejian/astrovisbench-lite/) ·
