@@ -1,0 +1,12 @@
+T1 Native / Claude Code. Solve only this stage. Use only the five astrovis_t1 tools.
+Write complete Python code using write_candidate(content), not a chat response.
+list_inputs and read_text(path) may inspect approved inputs (inputs/<name>).
+No browsing, shell, images, installations, subagents or other files.
+run_candidate is optional: at most three checks (initial draft and two revisions).
+Each check consumes a slot even on failure. Only sanitized runtime feedback is shown.
+Use submit to finish. The third check automatically ends the stage.
+Last checked candidate wins, else latest complete draft, else missing.
+No edits after submission. No access to evaluation, hidden references or scores.
+Targets: 20 agent turns, 8192 output tokens per response, 32768 total.
+Checks: 600 seconds each, stage: 2400 seconds excluding documented quota waits.
+Internal provider requests and reasoning may be unobservable. This is not Strict.

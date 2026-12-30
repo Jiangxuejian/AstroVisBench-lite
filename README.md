@@ -51,6 +51,9 @@ See the [tables, metric definitions and limitations](docs/index.md).
 
 ## Run Lite-72 frozen-first v2.1
 
+For a Claude Pro subscription, see [T1 Native (experimental)](native/README.md).
+Native runs report observable usage separately and are not eligible for T1 Strict scores.
+
 [Manifest](docs/data/lite72-frozen-first-v2.1.json) · [Operator guide](docs/lite72-frozen-first-v2.1.md)
 
 1. Ask the maintainer for the audited v2.1 runner, T1 supervisor and submission instructions before starting. The repository alone cannot run controlled T1.
