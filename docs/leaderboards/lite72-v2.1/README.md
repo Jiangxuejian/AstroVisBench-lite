@@ -43,11 +43,6 @@ Do not pool these scores with historical v2 or Full-432 results.
 provider-side effort or token totals. Wall time averaged
 256.7 seconds per task, including execution and excluding judging.
 
-At [Anthropic’s output rate](https://platform.claude.com/docs/en/models/opus-5-6/overview)
-of $20 per million tokens, the 42,396 observed output tokens cost $0.84792
-in API equivalents across 144 tasks. This is a lower bound: only one session
-reported final usage, and input and cache counts are unavailable.
-
 The original submission passed 62/72 processing and 71/72 visualization tasks.
 VIscore covers 52 eligible workflows. GPT-6.3 Astra (xhigh) judged 71 plots
 three times, with three automatic crash outcomes: 96/216 were error-free.
@@ -57,3 +52,21 @@ retry without the output token cap would give 63/72 (87.50%) and VIscore
 0.8001 (n=53). Those figures are diagnostic only. All plot inputs matched the
 original submission, so the retry does not affect visualization scores.
 [Aggregate scores and provenance](scores-opus56-native.json).
+
+### Opus cost estimate
+
+**About $20 for generation ($10–$40 plausible range), or $0.14 per task**
+using the rounded total across 144 tasks. This excludes execution and judging
+and does not represent a subscription charge.
+
+Only one session reported final usage. The estimates below reflect the workload:
+517 visible turns, 213 code submissions, 214 checks and 336,113 characters of
+final code. The token counts and range are assumptions, not measurements.
+
+| Category | Assumed tokens | [USD per million](https://platform.claude.com/docs/en/models/opus-5-6/overview) | Cost |
+| --- | ---: | ---: | ---: |
+| Uncached input | 300,000 | $4 | $1.20 |
+| Five-minute cache writes | 1,500,000 | $5 | $7.50 |
+| Cache reads | 3,000,000 | $0.20 | $0.60 |
+| Output including reasoning | 500,000 | $20 | $10.00 |
+| **Total** | **5,300,000** | | **$19.30** |

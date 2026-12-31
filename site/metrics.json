@@ -1034,18 +1034,30 @@
     "workflows": 72
   },
   {
-    "cost_floor": {
+    "cost_scenario": {
       "as_of": "2026-12-31",
-      "basis": "observed_output_only",
+      "assumed_tokens": {
+        "cached": 3000000,
+        "output": 500000,
+        "uncached": 300000,
+        "write_5m": 1500000
+      },
+      "basis": "assumed_tokens",
       "model_id": "claude-opus-5-6",
+      "plausible_run_usd": [
+        10,
+        40
+      ],
+      "scenario_usd": 19.3,
       "source": "https://platform.claude.com/docs/en/models/opus-5-6/overview",
-      "usd": 0.84792,
+      "usd": 20.0,
       "usd_per_million": {
         "cached": 0.2,
         "output": 20,
-        "uncached": 4
+        "uncached": 4,
+        "write_5m": 5
       },
-      "usd_per_task": 0.005888333333333333
+      "usd_per_task": 0.1388888888888889
     },
     "date": "2026-12-31",
     "domains": {
@@ -1096,9 +1108,12 @@
     "observed": {
       "active_generation_seconds": 8604.443,
       "candidate_checks": 214,
+      "candidates_written": 213,
+      "final_code_characters": 336113,
       "output_tokens": 42396,
       "seconds_per_task": 256.705,
       "sessions_with_final_usage": 1,
+      "visible_turns": 517,
       "wall_seconds": 36965.548
     },
     "source": "docs/leaderboards/lite72-v2.1/scores-opus56-native.json",

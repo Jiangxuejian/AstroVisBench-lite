@@ -91,11 +91,23 @@
     "active_generation_seconds": 8604.443,
     "wall_seconds": 36965.548,
     "seconds_per_task": 256.705,
+    "visible_turns": 517,
+    "candidates_written": 213,
+    "final_code_characters": 336113,
     "candidate_checks": 214,
     "output_tokens": 42396,
     "sessions_with_final_usage": 1
   },
-  "accounting": "Claude Code requested High; effort was not echoed. Workflow 7 processing was missing and receives no credit. The judge snapshot includes an uncapped processing retry, excluded here. All visualization queries, plotting code, reference images and model plots match the original run. Provider token totals and API costs are unavailable.",
+  "cost_assumptions": {
+    "tokens": {
+      "uncached": 300000,
+      "write_5m": 1500000,
+      "cached": 3000000,
+      "output": 500000
+    },
+    "plausible_run_usd": [10, 40]
+  },
+  "accounting": "Claude Code requested High; effort was not echoed. Workflow 7 processing was missing and receives no credit. The judge snapshot includes an uncapped processing retry, excluded here. All visualization queries, plotting code, reference images and model plots match the original run. Provider token totals are unavailable. The API-equivalent estimate uses assumed generation usage, not measured tokens or subscription charges.",
   "diagnostic_only": {
     "processing_no_error": 63,
     "vi_eligible": 53,

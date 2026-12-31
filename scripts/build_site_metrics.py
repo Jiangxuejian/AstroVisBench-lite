@@ -498,18 +498,25 @@ def native_opus():
     for key, count in (("processed", counts["processing_no_error"]), ("plotted", counts["visualization_no_error"]),
                        ("correct", trials["No Error"])):
         require(sum(d[key] for d in score["domains"].values()) == count, "Native domain totals differ")
-    # Partial streaming counters are not comparable to full request accounting.
+    # Keep the maintainer's workload assumptions separate from recorded usage.
     model_id = score["model"]["requested_id"]
     uncached, cached, output, source = API_RATES[model_id]
-    usd = score["observed"]["output_tokens"] * output / 1_000_000
-    floor = dict(model_id=model_id, as_of="2026-12-31", source=source, basis="observed_output_only",
-                 usd_per_million=dict(uncached=uncached, cached=cached, output=output),
-                 usd=usd, usd_per_task=usd / (2 * counts["workflows"]))
+    rates = dict(uncached=uncached, cached=cached, output=output, write_5m=5)
+    assumptions = score["cost_assumptions"]
+    tokens = assumptions["tokens"]
+    require(model_id == "claude-opus-5-6" and tokens.keys() == rates.keys(), "Review Opus rates")
+    usd = sum(tokens[k] * rate for k, rate in rates.items()) / 1_000_000
+    # Use the one-significant-figure run estimate for the per-task figure too.
+    rounded = float(f"{usd:.1g}")
+    scenario = dict(model_id=model_id, as_of="2026-12-31", source=source, basis="assumed_tokens",
+                    usd_per_million=rates, assumed_tokens=tokens, scenario_usd=usd,
+                    plausible_run_usd=assumptions["plausible_run_usd"],
+                    usd=rounded, usd_per_task=rounded / (2 * counts["workflows"]))
     return dict(name="Claude Opus 5.6", effort=score["model"]["reasoning_effort_requested"].title(),
                 suite="Lite-72 v2.1", track="Claude Code · T1 Native",
                 source=str(path.relative_to(ROOT)), workflows=72, eligible=counts["vi_eligible"],
                 metrics=score["metrics"], domains=score["domains"], trials=trials,
-                observed=score["observed"], cost_floor=floor, date=score["finished_utc"][:10])
+                observed=score["observed"], cost_scenario=scenario, date=score["finished_utc"][:10])
 
 
 if __name__ == "__main__":

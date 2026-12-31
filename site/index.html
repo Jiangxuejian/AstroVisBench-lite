@@ -65,9 +65,9 @@
     </section>
     <section id="cost">
       <div class="heading"><h2>Estimated API cost</h2></div>
-      <p class="sub">Standard USD rates per million tokens applied to recorded generation usage. Select a date to see the provider’s prices.</p>
+      <p class="sub">Standard USD rates per million tokens. Select a date to see the provider’s prices.</p>
       <div class="frame" tabindex="0" role="region" aria-label="API prices and estimated generation costs"><table id="prices"></table></div>
-      <p class="note">≥ Opus 5.6 is a lower bound based on 42,396 observed output tokens. Only 1 of 144 sessions reported final usage. Input, cache and unreported output tokens are excluded.</p>
+      <p class="note">≈ Opus 5.6: about $20 for 144 tasks (plausible range $10–$40). Only one session reported final usage, so this estimate uses <a href="https://github.com/Jiangxuejian/AstroVisBench-lite/blob/main/docs/leaderboards/lite72-v2.1/README.md#opus-cost-estimate">assumed token counts</a>, including five-minute cache writes at $5 per million.</p>
       <p class="note">Estimates use uncached input, cache hits and output, including reasoning tokens. They exclude execution compute and judging. These are API equivalents, not subscription charges or invoices. Qwen4 ran locally, so no API price is shown.</p>
       <p class="note">† K3 uses standard API equivalents. Claude Code recorded full usage for 1,057 of 1,069 requests, output only for three and no usage for nine. Astra Medium recorded 1,590 of 1,597.</p>
     </section>
