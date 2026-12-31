@@ -2,10 +2,24 @@
 from collections import Counter
 import unittest
 
-from build_site_metrics import ROOT, historical_scores, read
+from build_site_metrics import ROOT, historical_scores, native_opus, read
 
 
 class SiteMetricsTests(unittest.TestCase):
+    def test_native_opus_is_separate_and_excludes_uncapped_retry(self):
+        rows = read(ROOT / "site/metrics.json")
+        row, = [r for r in rows if r["name"] == "Claude Opus 5.6"]
+        self.assertEqual(row, native_opus())
+        self.assertFalse(row["ranked"])
+        self.assertEqual(row["track"], "Claude Code · T1 Native")
+        self.assertNotIn("pricing", row)
+        self.assertEqual(row["eligible"], 52)
+        self.assertAlmostEqual(row["metrics"]["Processing No Error %"], 100 * 62 / 72)
+        self.assertAlmostEqual(row["metrics"]["CorrectV %"], 100 * 96 / 216)
+        self.assertAlmostEqual(row["metrics"]["Visualization No Error %"], 100 * 71 / 72)
+        self.assertAlmostEqual(row["metrics"]["VIscore"], 0.8010531135531136)
+        self.assertAlmostEqual(row["observed"]["seconds_per_task"], row["observed"]["wall_seconds"]/144, places=3)
+
     def test_adjusted_end_to_end_time(self):
         for row in read(ROOT / "site/metrics.json"):
             if "timing" not in row:

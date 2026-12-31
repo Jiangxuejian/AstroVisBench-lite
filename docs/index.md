@@ -25,6 +25,7 @@ guaranteed to reproduce full-benchmark scores or model rankings.
 
 **New:** [Frozen-first Lite-72 v2.1 results](leaderboards/lite72-v2.1/README.md)
 include Kimi K3.1 Pro High with Claude Code, plus Qwen4 and three GPT runs with Codex.
+[Claude Opus 5.6 High](leaderboards/lite72-v2.1/README.md#t1-native) is reported separately under T1 Native.
 The [interactive leaderboard](https://jiangxuejian.github.io/AstroVisBench-lite/)
 includes all versions. The dated figure below predates the Kimi K3.1 Pro and Qwen4 results.
 

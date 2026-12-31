@@ -483,11 +483,33 @@ def aggregate(runs, filename, name):
                 date=score["finished_utc"][:10])
 
 
+def native_opus():
+    """Import the audited Native submission without assigning it a Strict rank."""
+    path = SCORES / "scores-opus56-native.json"
+    score = read(path)
+    counts, trials = score["counts"], score["trial_counts"]
+    require(score["track"] == "T1-Native-Claude-v1" and score["strict_eligible"] is False
+            and score["selection_sha256"] == sha256((DATA / "lite72-frozen-first-v2.1.json").read_bytes()).hexdigest(),
+            "Unexpected Native protocol or selection")
+    require(counts["workflows"] == 72 and sum(trials.values()) == counts["total_trial_outcomes"] == 216
+            and counts["model_judge_calls"] == 216 - trials["VisFail"] - trials["Crash"],
+            "Incomplete Native judgments")
+    for key, count in (("processed", counts["processing_no_error"]), ("plotted", counts["visualization_no_error"]),
+                       ("correct", trials["No Error"])):
+        require(sum(d[key] for d in score["domains"].values()) == count, "Native domain totals differ")
+    return dict(name="Claude Opus 5.6", effort=score["model"]["reasoning_effort_requested"].title(),
+                suite="Lite-72 v2.1", track="Claude Code · T1 Native", ranked=False,
+                source=str(path.relative_to(ROOT)), workflows=72, eligible=counts["vi_eligible"],
+                metrics=score["metrics"], domains=score["domains"], trials=trials,
+                observed=score["observed"], date=score["finished_utc"][:10])
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runs", type=Path)
     args = parser.parse_args()
     models = [aggregate(args.runs, f, name) for f, name in MODELS.items()]
     models.extend(historical_scores(args.runs))
+    models.append(native_opus())
     (ROOT / "site/metrics.json").write_text(
         json.dumps(models, indent=2, sort_keys=True) + "\n", encoding="utf-8")

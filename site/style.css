@@ -50,6 +50,10 @@ thead th{font-size:13px;line-height:1.35;background:var(--soft);color:var(--mute
 #scores th,#scores td{padding:7px 11px}
 #scores thead button{white-space:normal;line-height:1.3;text-align:right}
 #scores tbody th{font-size:15px}
+#native-link{margin-left:10px}
+#native{scroll-margin-top:25vh}
+#scores #native th[scope=rowgroup],.native-label{font-size:13px;color:var(--accent);font-weight:650}
+#scores #native th[scope=rowgroup]{background:var(--soft);text-align:left;border-top:2px solid var(--line)}
 thead button{font:inherit;padding:0;color:inherit}
 thead th[tabindex]{cursor:help}
 thead th:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}

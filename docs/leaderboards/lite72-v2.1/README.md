@@ -1,5 +1,7 @@
 # Lite-72 frozen-first v2.1 — T1 results
 
+## T1 Strict
+
 | Model + harness | Processing No Error | VIscore | Visualization No Error | CorrectV | Minor error | Major error | VisFail | Crash |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | GPT-6.3 Astra High + Codex CLI 0.177.4 | 86.11% | 0.6933 | 100.00% | 41.20% | 35.65% | 18.98% | 4.17% | 0.00% |
@@ -33,3 +35,23 @@ Machine-readable scores and provenance: [Astra](scores.json) ·
 All five runs used the same [v2.1 selection and data policy](../../lite72-frozen-first-v2.1.md):
 only Task 219 used a live data service; Task 264 used frozen inputs.
 Do not pool these scores with historical v2 or Full-432 results.
+
+## T1 Native
+
+| Model + harness | Processing No Error | VIscore | Visualization No Error | CorrectV | Minor error | Major error | VisFail | Crash |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Claude Opus 5.6 High + Claude Code 2.1.358 | 86.11% | 0.8011 | 98.61% | 44.44% | 31.02% | 23.15% | 0.00% | 1.39% |
+
+[Native 1.1.0](../../../native/README.md) requested High effort but could not verify
+provider-side effort or token totals. This result is unranked. Wall time averaged
+256.7 seconds per task, including execution and excluding judging.
+
+The original submission passed 62/72 processing and 71/72 visualization tasks.
+VIscore covers 52 eligible workflows. GPT-6.3 Astra (xhigh) judged 71 plots
+three times, with three automatic crash outcomes: 96/216 were error-free.
+
+Workflow 7 lacked a processing submission and counts as a failure. A separate
+retry without the output token cap would give 63/72 (87.50%) and VIscore
+0.8001 (n=53). Those figures are diagnostic only. All plot inputs matched the
+original submission, so the retry does not affect visualization scores.
+[Aggregate scores and provenance](scores-opus56-native.json).

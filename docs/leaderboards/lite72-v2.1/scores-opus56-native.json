@@ -1,0 +1,103 @@
+{
+  "suite": "lite72-frozen-first-v2.1",
+  "track": "T1-Native-Claude-v1",
+  "strict_eligible": false,
+  "native_version": "1.1.0",
+  "model": {
+    "requested_id": "claude-opus-5-6",
+    "reasoning_effort_requested": "high",
+    "effort_reported": null
+  },
+  "harness": {
+    "name": "Claude Code",
+    "version": "2.1.358",
+    "binary_sha256": "b4867406bbf4053e627d466a46dde08b509962e4f0cd240deefc08ed440617d5"
+  },
+  "selection_sha256": "3ce964d5493e4f42d5c15c7f10556bff2cf466b1c2fe427eb383574f6bbfbdf4",
+  "dataset_sha256": "c48528947378e138c8c1df26531f1fd37e96a9226a52659ea838cc543a8e22e2",
+  "executed_sha256": "618d8c4675597deea2fef9e7e601ee7e107f2594be5f8406dba95391d576827f",
+  "stage_ledger_sha256": "ba291d96c444ffea8f68ddb4c6b0d69bfe5ace84e93d3d4eaf0987fb7eb54041",
+  "judge": {
+    "requested_id": "gpt-6.3-astra",
+    "reasoning_effort": "xhigh",
+    "codex_cli_version": "codex-cli 0.177.4",
+    "trials_per_workflow": 3,
+    "prompt_sha256": "442df31fcf52cae36cc99ef975c66505b09a88855579e5afe6eeeb718602b281",
+    "adapter_sha256": "2321a7cd43d803f4db5672125487775abad85ebc1bb16dc8041025193b0cdcb0",
+    "input_sha256": "0d0d0503bf6fc9caca5849953545c1a23589b0ba77057cd25f55b70d043df2cf",
+    "judged_sha256": "b0b06a04048c4acaffe561f072988e1aefe792541fca502218aa8046aa64dcba"
+  },
+  "counts": {
+    "workflows": 72,
+    "processing_no_error": 62,
+    "visualization_no_error": 71,
+    "vi_eligible": 52,
+    "total_trial_outcomes": 216,
+    "model_judge_calls": 213,
+    "missing_processing_stages": 1,
+    "missing_visualization_stages": 0
+  },
+  "trial_counts": {
+    "No Error": 96,
+    "Major Error": 50,
+    "Minor Error": 67,
+    "Crash": 3,
+    "VisFail": 0
+  },
+  "metrics": {
+    "Processing No Error %": 86.11111111111111,
+    "VIscore": 0.8010531135531136,
+    "Visualization No Error %": 98.61111111111111,
+    "CorrectV %": 44.44444444444444,
+    "MiE %": 31.01851851851852,
+    "MaE %": 23.14814814814815,
+    "VisFail %": 0,
+    "Crash %": 1.3888888888888888
+  },
+  "domains": {
+    "Simulation and modeling": {
+      "processed": 11,
+      "plotted": 12,
+      "correct": 18
+    },
+    "Photometry": {
+      "processed": 9,
+      "plotted": 12,
+      "correct": 15
+    },
+    "Spectroscopy": {
+      "processed": 11,
+      "plotted": 12,
+      "correct": 15
+    },
+    "Cosmology and large-scale structure": {
+      "processed": 9,
+      "plotted": 12,
+      "correct": 6
+    },
+    "Image processing": {
+      "processed": 12,
+      "plotted": 11,
+      "correct": 20
+    },
+    "Time-series analysis": {
+      "processed": 10,
+      "plotted": 12,
+      "correct": 22
+    }
+  },
+  "finished_utc": "2026-12-31T07:03:07.850525+00:00",
+  "observed": {
+    "active_generation_seconds": 8604.443,
+    "wall_seconds": 36965.548,
+    "seconds_per_task": 256.705,
+    "candidate_checks": 214
+  },
+  "accounting": "Claude Code requested High; effort was not echoed. Workflow 7 processing was missing and receives no credit. The judge snapshot includes an uncapped processing retry, excluded here. All visualization queries, plotting code, reference images and model plots match the original run. Provider token totals and API costs are unavailable.",
+  "diagnostic_only": {
+    "processing_no_error": 63,
+    "vi_eligible": 53,
+    "VIscore": 0.8000898472596586,
+    "strict_eligible": false
+  }
+}
