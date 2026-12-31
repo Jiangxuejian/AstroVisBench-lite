@@ -12,6 +12,7 @@ const errorColumns = [
   ["VisFail", "VisFail %"], ["Crash", "Crash %"]
 ];
 let results, models, columns = scoreColumns, sortKey = "CorrectV %", descending = true;
+const isNative = m => m.track.endsWith(" · T1 Native");
 function modelName(m, showTimingNote = true) {
   const harness = m.track.includes(" · T1") ? m.track.split(" · ")[0] : "";
   // The older Astra record embeds its effort in the display name.
@@ -28,7 +29,7 @@ const definitions = {
   VIscore: "Agreement with reference data products, from 0 to 1. Only eligible successful runs count (n).",
   "Visualization no error": "Percentage of plotting tasks that ran without crashing, even if the plot was missing or incorrect.",
   "Avg s/task": "Generation plus final execution in seconds, excluding documented stalls, divided by 144 Lite or 864 Full tasks.",
-  "Est. $/task": "Estimated generation cost per task in USD, based on recorded tokens and standard API prices.",
+  "Est. $/task": "Estimated generation cost per task at standard API rates. ≥ marks an output-only lower bound excluded from cost sorting.",
   Minor: "Percentage of all plot outcomes judged to have only minor errors.",
   Major: "Percentage of all plot outcomes judged to contain a major error.",
   VisFail: "Percentage of plotting tasks that ran but produced zero or multiple plots.",
@@ -69,6 +70,12 @@ function heading(label, index) {
 const table = (head, rows) => "<thead><tr>" + heading("Model") + head +
   "</tr></thead><tbody>" + rows + "</tbody>";
 
+// Round down so that a displayed minimum never exceeds the recorded amount.
+function minimum(usd, decimals) {
+  const unit = 10 ** decimals;
+  return "≥$" + (Math.floor(usd * unit) / unit).toFixed(decimals);
+}
+
 function value(m, key) {
   if (key === "seconds") return m.elapsed?.adjusted_seconds_per_task ?? m.observed?.seconds_per_task;
   if (key === "estimate") return m.timing?.all.estimated_usd_per_task;
@@ -79,24 +86,22 @@ function leaderboard() {
   hideInfo();
   const head = columns.map(([label], i) => heading(label, i)).join("");
   const suite = $("#suite").value;
-  const visible = results.filter(m => !suite || m.suite === suite);
-  const native = visible.filter(m => m.ranked === false);
-  const sorted = visible.filter(m => m.ranked !== false)
+  const sorted = results.filter(m => !suite || m.suite === suite)
     .sort((a,b) => {
       const x = value(a, sortKey), y = value(b, sortKey);
       if (x == null || y == null) return Number(x == null) - Number(y == null);
       return (x - y) * (descending ? -1 : 1);
     });
-  $("#count").textContent = visible.length === 1 ? "1 result" : visible.length + " results";
-  $("#native-link").hidden = !native.length;
-  $("#native-note").hidden = !native.length;
+  $("#count").textContent = sorted.length === 1 ? "1 result" : sorted.length + " results";
   const row = (m, i) => {
     const cells = columns.map(([,key]) => {
       const v = value(m, key);
+      if (key === "estimate" && m.cost_floor)
+        return '<td><a class="rate" href="#cost" title="Lower bound: partial output tokens only">' +
+          minimum(m.cost_floor.usd_per_task, 4) + '</a></td>';
       if (v == null) return '<td class="missing" aria-label="Unavailable">—</td>';
       if (key === "estimate") return '<td><a class="rate" href="#cost">$' + v.toFixed(4) + '</a></td>';
-      if (key === "seconds") return '<td><a class="rate" href="' +
-        (m.observed ? "#native-note" : "#efficiency") + '">' + v.toFixed(1) + '</a></td>';
+      if (key === "seconds") return '<td><a class="rate" href="#efficiency">' + v.toFixed(1) + '</a></td>';
       if (key === "CorrectV %") return '<td><span class="bar"><i style="width:' +
         v + '%"></i></span><strong>' + pct(v) + "</strong></td>";
       if (key === "VIscore") {
@@ -106,14 +111,12 @@ function leaderboard() {
       return "<td>" + pct(v) + "</td>";
     }).join("");
     const info = m.suite + " · " + m.track;
-    return '<tr><th scope="row"><span class="rank">' + (m.ranked === false ? "" : i+1) +
+    return '<tr' + (isNative(m) ? ' id="native"' : '') + '><th scope="row"><span class="rank">' + (i+1) +
       '</span><a class="run' + (m.track === "Published" ? " published" : "") +
       '" href="' + sourceRoot + m.source + '" aria-description="' +
       info + '">' + modelName(m, columns === scoreColumns) + '</a></th>' + cells + '</tr>';
   };
-  $("#scores").innerHTML = table(head, sorted.map(row).join("")) + (native.length ?
-    '<tbody id="native"><tr><th scope="rowgroup" colspan="' + (columns.length+1) +
-    '">T1 Native · unranked</th></tr>' + native.map(row).join("") + '</tbody>' : "");
+  $("#scores").innerHTML = table(head, sorted.map(row).join(""));
   $("#historical-note").hidden = columns !== scoreColumns || !sorted.some(m => m.elapsed?.reconstructed);
   $("#score-note").textContent = columns === scoreColumns ?
     "Time includes generation and final execution. Cost covers generation only. Averages use 144 Lite or 864 Full tasks. A dash means unavailable." :
@@ -152,8 +155,7 @@ function domains() {
       return '<td style="background:' + color + ';color:' + (ratio >= .59 ? "white" : "#0b0c24") +
         '" title="' + d + ': ' + value + '/' + n + '">' + (100*ratio).toFixed(1) + "%</td>";
     }).join("");
-    const native = m.ranked === false ? ' <small class="native-label">Native</small>' : "";
-    return '<tr><th scope="row">' + modelName(m) + native + '</th>' + cells + '</tr>';
+    return '<tr><th scope="row">' + modelName(m) + '</th>' + cells + '</tr>';
   }).join("");
   $("#heat").innerHTML = table(head, rows);
   $("#domain-note").textContent = (n === 36 ? "36 judgments per cell, from 12 plots." : "12 tasks per cell.") +
@@ -181,11 +183,12 @@ function runTotals() {
         t.total_seconds == null ? "—" : duration(t.total_seconds), t.adjusted_seconds_per_task.toFixed(1)];
     }));
   breakdown("#prices", ["Input", "Cache hit", "Output", "Est. $/task", "Est. run total", "Rates checked"],
-    models.filter(m => m.pricing).map(m => {
-      const t = m.timing.all, prices = m.pricing.usd_per_million;
+    results.filter(m => m.pricing || m.cost_floor).map(m => {
+      const floor = m.cost_floor, rate = m.pricing || floor, prices = rate.usd_per_million;
       return [m, ...[prices.uncached, prices.cached, prices.output].map(n => "$" + n.toFixed(2)),
-        "$" + t.estimated_usd_per_task.toFixed(4), "$" + t.estimated_usd.toFixed(2),
-        '<a href="' + m.pricing.source + '">' + m.pricing.as_of + " ↗</a>"];
+        floor ? minimum(floor.usd_per_task, 4) : "$" + m.timing.all.estimated_usd_per_task.toFixed(4),
+        floor ? minimum(floor.usd, 2) : "$" + m.timing.all.estimated_usd.toFixed(2),
+        '<a href="' + rate.source + '">' + rate.as_of + " ↗</a>"];
     }));
 }
 

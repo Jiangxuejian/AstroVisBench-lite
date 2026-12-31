@@ -41,10 +41,9 @@
           </select>
         </div>
       </div>
-      <p class="sub" id="comparison"><a class="published" href="https://astrovisbench.github.io/">Teal names</a> mark original AstroVisBench results. Hover or tap a heading for its definition or a model for its version and protocol. <a href="#methods">Details ↓</a> <a id="native-link" href="#native">T1 Native ↓</a></p>
+      <p class="sub" id="comparison"><a class="published" href="https://astrovisbench.github.io/">Teal names</a> mark original AstroVisBench results. Hover or tap a heading for its definition or a model for its version and protocol. <a href="#methods">Details ↓</a></p>
       <div class="frame" tabindex="0" role="region" aria-label="Sortable model results"><table id="scores"></table></div>
       <div id="run-info" aria-hidden="true" hidden></div>
-      <p class="note" id="native-note">T1 Native requested High effort. Claude Code could not verify provider-side limits or cost. Time is observed wall time. <a href="https://github.com/Jiangxuejian/AstroVisBench-lite/blob/main/docs/leaderboards/lite72-v2.1/README.md#t1-native">Run details ↗</a></p>
       <p id="score-note" class="note"></p>
       <p id="historical-note" class="note" hidden>† Historical runs: <a href="#efficiency">reconstructed time</a> and <a href="#cost">cost based on recorded tokens</a>.</p>
     </section>
@@ -60,6 +59,7 @@
       <div class="heading"><h2>Time per task</h2></div>
       <p class="sub">Wall time runs from the first generation stage through final execution, before judging. Averages include failed tasks.</p>
       <div class="frame" tabindex="0" role="region" aria-label="Generation and execution times"><table id="elapsed"></table></div>
+      <p class="note">Opus 5.6 averaged 256.7 seconds per task using unadjusted wall time. <a href="https://github.com/Jiangxuejian/AstroVisBench-lite/blob/main/docs/leaderboards/lite72-v2.1/README.md#t1-native">Run details ↗</a></p>
       <p class="note">We subtract only documented waits for harness approval or a blocked reference. Model calls, checks, restarts and reference execution still count. Times are rounded to the nearest minute.</p>
       <p class="note">† Historical totals sum active generation and execution intervals, not continuous wall time. K3 Full counts each workflow once across restarts. Astra Medium combines 65 original and seven supplementary workflows.</p>
     </section>
@@ -67,6 +67,7 @@
       <div class="heading"><h2>Estimated API cost</h2></div>
       <p class="sub">Standard USD rates per million tokens applied to recorded generation usage. Select a date to see the provider’s prices.</p>
       <div class="frame" tabindex="0" role="region" aria-label="API prices and estimated generation costs"><table id="prices"></table></div>
+      <p class="note">≥ Opus 5.6 is a lower bound based on 42,396 observed output tokens. Only 1 of 144 sessions reported final usage. Input, cache and unreported output tokens are excluded.</p>
       <p class="note">Estimates use uncached input, cache hits and output, including reasoning tokens. They exclude execution compute and judging. These are API equivalents, not subscription charges or invoices. Qwen4 ran locally, so no API price is shown.</p>
       <p class="note">† K3 uses standard API equivalents. Claude Code recorded full usage for 1,057 of 1,069 requests, output only for three and no usage for nine. Astra Medium recorded 1,590 of 1,597.</p>
     </section>
