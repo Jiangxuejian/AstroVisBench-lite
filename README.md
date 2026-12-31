@@ -2,29 +2,29 @@
 
 ## Start here
 
-**[Download the Lite-72 v2.1 portable ZIP](https://github.com/Jiangxuejian/AstroVisBench-lite/releases/download/lite72-portable-v2.1/AstroVisBench-Lite72-portable.zip)** · 144 prompts · 244 KB
+**[Download the Lite-72 v2.1 portable ZIP](https://github.com/Jiangxuejian/AstroVisBench-lite/releases/download/lite72-flex-v1/AstroVisBench-Lite72-T1-Flex-v1.zip)** · 72 workflows · 144 prompts
 
-Use any agent or model on any OS. Unzip the file and give your agent the prompt
-below. Generating answers requires no benchmark installation or astronomy data.
+[T1 Flex v1](docs/T1-Flex-v1.md) is the default for the portable benchmark.
+Use any agent or model on any OS. No installation or data download is needed
+to generate answers. Local execution is optional.
 
 | How to participate | What you need |
 | --- | --- |
-| Informal run · any agent/model | Generate Python, optionally test it locally, and return the code. We handle final execution and judging. |
+| T1 Flex · default | Unzip the prompts and return your Python answers. We handle final execution and judging. |
 | [T1 Native](native/README.md) · Claude Code + Opus 5.6 High | Claude Pro, Linux or Linux VM, local data and sandbox |
 
 Copy this prompt into your coding agent:
 
 ```text
-Read START_HERE.txt. Start with one task pair unless I specify more.
-For each prompt, save Python only in answers/ using the same filename with .py.
-Finish processing before opening visualization. Skip completed answers on resume.
-Use T1 as a guide: if inputs are available, you may run each stage up to
-three times (initial check plus two revisions). Otherwise submit untested code.
-Record the agent, model, settings and checks in answers/run.txt. Zip answers/.
+Follow START_HERE.txt in the extracted ZIP using T1 Flex v1.
+Confirm the agent and model. Start with task 001 (both stages) unless I
+specify a different scope. You may check each stage up to three times.
+If execution is unavailable, submit untested code and note why in run.txt.
+Zip answers/ and stop. Ask before expanding to all 72 workflows.
 ```
 
 Return the ZIP privately. Only complete pairs are evaluated.
-[Maintainer instructions](scripts/portable.py) · Informal and Native runs are separate from [T1 Strict](docs/T1_PROTOCOL.md).
+[Maintainer instructions](scripts/portable.py) · Flex and Native runs are reported separately from [T1 Strict](docs/T1_PROTOCOL.md).
 
 ## TL;DR
 

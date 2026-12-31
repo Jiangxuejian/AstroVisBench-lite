@@ -16,37 +16,22 @@ from zipfile import ZIP_DEFLATED, ZipFile
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "native"))
 from prepare import STAGES, SUITE, prompts, read, require, roster, sha, write_json
 
-GUIDE = """AstroVisBench Lite-72 v2.1 | Informal run, any agent or model
+PROTOCOL = Path(__file__).resolve().parents[1] / "docs/T1-Flex-v1.md"
 
-1. Finish processing before opening the matching visualization prompt.
-   Use a fresh conversation per stage where possible. Follow the setup in
-   that prompt; visualization uses its supplied processing code, not yours.
 
-2. Local execution is optional. Use T1 as a guide, not a hard requirement.
-   If you have the inputs and dependencies, check your draft in an isolated
-   workspace without credentials. Aim for at most 3 runs per stage: first
-   check, then up to 2 revisions with a recheck each. Count failed runs too.
-   Aim for 10 minutes per check and 40 minutes total per stage. Use runtime
-   errors for feedback, not plots, reference answers or scores.
-   Missing data or environment? Submit the draft and note what was blocked.
-
-3. Save only the requested Python code in answers/ (001_processing.txt ->
-   001_processing.py). Keep the last checked version, or the draft if untested.
-   Skip completed answers on resume. Do not include data, plots or logs.
-
-4. In answers/run.txt record agent, model, settings, check counts and any
-   deviations. Example: 001 processing: 2 checks; visualization: untested.
-   Return answers/ as a private ZIP. We run and judge complete pairs centrally.
-
-T1 reference: https://github.com/Jiangxuejian/AstroVisBench-lite/blob/main/docs/T1_PROTOCOL.md
-"""
+def portable_guide():
+    """Ship the exact coordinator prompt from the published Flex protocol."""
+    text = PROTOCOL.read_text(encoding="utf-8")
+    _, prompt, _ = text.split("```")
+    require(prompt.startswith("text\n"), "Missing T1 Flex coordinator prompt")
+    return prompt.removeprefix("text\n")
 
 
 def export(dataset, output):
     require(sha(dataset) == read(SUITE)["dataset_sha256"], "Wrong upstream dataset")
     rows = {r["uid"]: r for r in read(dataset)}
     with ZipFile(output, "x", ZIP_DEFLATED) as archive:
-        archive.writestr("START_HERE.txt", GUIDE)
+        archive.writestr("START_HERE.txt", portable_guide())
         archive.writestr("answers/", b"")
         for task in roster():
             for stage, (system, user) in prompts(rows[task["uid"]]).items():
@@ -84,7 +69,7 @@ def collect(archive, rows):
         if all(v.strip() for v in code.values()):
             selected.append({**row, **code})
     return selected, {
-        "track": "informal",
+        "track": "T1 Flex v1" if note.splitlines()[0].strip() == "T1 Flex v1" else "informal",
         "notes": note,
         "complete_pairs": len(selected),
         "missing": missing,

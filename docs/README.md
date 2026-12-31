@@ -2,6 +2,7 @@
 
 For astronomers:
 
+- [T1 Flex v1 — default for portable runs](T1-Flex-v1.md)
 - [Results and score interpretation](index.md)
 - [Dated leaderboard snapshots](leaderboards/README.md)
 - [Lite-72 frozen-first v2.1 workflow and manifest](lite72-frozen-first-v2.1.md)
