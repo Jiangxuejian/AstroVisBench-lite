@@ -29,7 +29,7 @@ const definitions = {
   VIscore: "Agreement with reference data products, from 0 to 1. Only eligible successful runs count (n).",
   "Visualization no error": "Percentage of plotting tasks that ran without crashing, even if the plot was missing or incorrect.",
   "Avg s/task": "Generation plus final execution in seconds, excluding documented stalls, divided by 144 Lite or 864 Full tasks.",
-  "Est. $/task": "Estimated generation cost per task at standard API rates. ≥ marks an output-only lower bound excluded from cost sorting.",
+  "Est. $/task": "Estimated generation cost per task at standard API rates. ≈ marks assumed token counts rather than recorded usage.",
   Minor: "Percentage of all plot outcomes judged to have only minor errors.",
   Major: "Percentage of all plot outcomes judged to contain a major error.",
   VisFail: "Percentage of plotting tasks that ran but produced zero or multiple plots.",
@@ -70,15 +70,14 @@ function heading(label, index) {
 const table = (head, rows) => "<thead><tr>" + heading("Model") + head +
   "</tr></thead><tbody>" + rows + "</tbody>";
 
-// Round down so that a displayed minimum never exceeds the recorded amount.
-function minimum(usd, decimals) {
-  const unit = 10 ** decimals;
-  return "≥$" + (Math.floor(usd * unit) / unit).toFixed(decimals);
+function taskCost(m) {
+  return m.cost_scenario ? "≈$" + m.cost_scenario.usd_per_task.toFixed(2) :
+    "$" + m.timing.all.estimated_usd_per_task.toFixed(4);
 }
 
 function value(m, key) {
   if (key === "seconds") return m.elapsed?.adjusted_seconds_per_task ?? m.observed?.seconds_per_task;
-  if (key === "estimate") return m.timing?.all.estimated_usd_per_task;
+  if (key === "estimate") return m.cost_scenario?.usd_per_task ?? m.timing?.all.estimated_usd_per_task;
   return m.metrics[key];
 }
 
@@ -96,11 +95,12 @@ function leaderboard() {
   const row = (m, i) => {
     const cells = columns.map(([,key]) => {
       const v = value(m, key);
-      if (key === "estimate" && m.cost_floor)
-        return '<td><a class="rate" href="#cost" title="Lower bound: partial output tokens only">' +
-          minimum(m.cost_floor.usd_per_task, 4) + '</a></td>';
       if (v == null) return '<td class="missing" aria-label="Unavailable">—</td>';
-      if (key === "estimate") return '<td><a class="rate" href="#cost">$' + v.toFixed(4) + '</a></td>';
+      if (key === "estimate") {
+        const s = m.cost_scenario;
+        const hint = s ? ' title="Assumed usage: $' + s.plausible_run_usd.join("–$") + ' for the run"' : "";
+        return '<td><a class="rate" href="#cost"' + hint + '>' + taskCost(m) + '</a></td>';
+      }
       if (key === "seconds") return '<td><a class="rate" href="#efficiency">' + v.toFixed(1) + '</a></td>';
       if (key === "CorrectV %") return '<td><span class="bar"><i style="width:' +
         v + '%"></i></span><strong>' + pct(v) + "</strong></td>";
@@ -183,11 +183,10 @@ function runTotals() {
         t.total_seconds == null ? "—" : duration(t.total_seconds), t.adjusted_seconds_per_task.toFixed(1)];
     }));
   breakdown("#prices", ["Input", "Cache hit", "Output", "Est. $/task", "Est. run total", "Rates checked"],
-    results.filter(m => m.pricing || m.cost_floor).map(m => {
-      const floor = m.cost_floor, rate = m.pricing || floor, prices = rate.usd_per_million;
+    results.filter(m => m.pricing || m.cost_scenario).map(m => {
+      const scenario = m.cost_scenario, rate = m.pricing || scenario, prices = rate.usd_per_million;
       return [m, ...[prices.uncached, prices.cached, prices.output].map(n => "$" + n.toFixed(2)),
-        floor ? minimum(floor.usd_per_task, 4) : "$" + m.timing.all.estimated_usd_per_task.toFixed(4),
-        floor ? minimum(floor.usd, 2) : "$" + m.timing.all.estimated_usd.toFixed(2),
+        taskCost(m), scenario ? "≈$" + scenario.usd : "$" + m.timing.all.estimated_usd.toFixed(2),
         '<a href="' + rate.source + '">' + rate.as_of + " ↗</a>"];
     }));
 }
