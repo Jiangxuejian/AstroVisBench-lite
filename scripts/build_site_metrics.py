@@ -32,6 +32,7 @@ OPENAI = "https://developers.openai.com/api/docs/pricing?latest-pricing=standard
 KIMI = "https://platform.kimi.ai/"
 # Returned ID: (uncached input, cached input, output, official rate card)
 API_RATES = {
+    "claude-opus-5-6": (4, 0.20, 20, "https://platform.claude.com/docs/en/models/opus-5-6/overview"),
     "gpt-6-astra": (10, 1, 50, "https://developers.openai.com/api/docs/models/gpt-6-astra"),
     "gpt-6.3-astra": (8, 0.40, 40, OPENAI),
     "gpt-6.2-sol": (2, 0.10, 10, OPENAI),
@@ -484,7 +485,7 @@ def aggregate(runs, filename, name):
 
 
 def native_opus():
-    """Import the audited Native submission without assigning it a Strict rank."""
+    """Include the original submission in the main ranking as T1 Native."""
     path = SCORES / "scores-opus56-native.json"
     score = read(path)
     counts, trials = score["counts"], score["trial_counts"]
@@ -497,11 +498,18 @@ def native_opus():
     for key, count in (("processed", counts["processing_no_error"]), ("plotted", counts["visualization_no_error"]),
                        ("correct", trials["No Error"])):
         require(sum(d[key] for d in score["domains"].values()) == count, "Native domain totals differ")
+    # Partial streaming counters are not comparable to full request accounting.
+    model_id = score["model"]["requested_id"]
+    uncached, cached, output, source = API_RATES[model_id]
+    usd = score["observed"]["output_tokens"] * output / 1_000_000
+    floor = dict(model_id=model_id, as_of="2026-12-31", source=source, basis="observed_output_only",
+                 usd_per_million=dict(uncached=uncached, cached=cached, output=output),
+                 usd=usd, usd_per_task=usd / (2 * counts["workflows"]))
     return dict(name="Claude Opus 5.6", effort=score["model"]["reasoning_effort_requested"].title(),
-                suite="Lite-72 v2.1", track="Claude Code · T1 Native", ranked=False,
+                suite="Lite-72 v2.1", track="Claude Code · T1 Native",
                 source=str(path.relative_to(ROOT)), workflows=72, eligible=counts["vi_eligible"],
                 metrics=score["metrics"], domains=score["domains"], trials=trials,
-                observed=score["observed"], date=score["finished_utc"][:10])
+                observed=score["observed"], cost_floor=floor, date=score["finished_utc"][:10])
 
 
 if __name__ == "__main__":

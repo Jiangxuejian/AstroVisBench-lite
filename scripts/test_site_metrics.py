@@ -6,13 +6,21 @@ from build_site_metrics import ROOT, historical_scores, native_opus, read
 
 
 class SiteMetricsTests(unittest.TestCase):
-    def test_native_opus_is_separate_and_excludes_uncapped_retry(self):
+    def test_native_opus_is_ranked_and_excludes_uncapped_retry(self):
         rows = read(ROOT / "site/metrics.json")
         row, = [r for r in rows if r["name"] == "Claude Opus 5.6"]
         self.assertEqual(row, native_opus())
-        self.assertFalse(row["ranked"])
+        self.assertNotIn("ranked", row)
+        self.assertFalse(read(ROOT / row["source"])["strict_eligible"])
         self.assertEqual(row["track"], "Claude Code · T1 Native")
         self.assertNotIn("pricing", row)
+        floor = row["cost_floor"]
+        self.assertEqual(floor["basis"], "observed_output_only")
+        self.assertEqual(floor["model_id"], "claude-opus-5-6")
+        self.assertEqual(row["observed"]["sessions_with_final_usage"], 1)
+        self.assertEqual(row["observed"]["output_tokens"], 42396)
+        self.assertAlmostEqual(floor["usd"], 42396 * 20 / 1e6)
+        self.assertAlmostEqual(floor["usd_per_task"], floor["usd"] / 144)
         self.assertEqual(row["eligible"], 52)
         self.assertAlmostEqual(row["metrics"]["Processing No Error %"], 100 * 62 / 72)
         self.assertAlmostEqual(row["metrics"]["CorrectV %"], 100 * 96 / 216)

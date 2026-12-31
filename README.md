@@ -24,7 +24,7 @@ Zip answers/ and stop. Ask before expanding to all 72 workflows.
 ```
 
 Return the ZIP privately. Only complete pairs are evaluated.
-[Maintainer instructions](scripts/portable.py) · Flex and Native runs are reported separately from [T1 Strict](docs/T1_PROTOCOL.md).
+[Maintainer instructions](scripts/portable.py) · Flex and Native are distinct from [T1 Strict](docs/T1_PROTOCOL.md).
 
 ## TL;DR
 
@@ -43,17 +43,16 @@ the official leaderboard.
 [Astronomy domains](https://jiangxuejian.github.io/AstroVisBench-lite/#domains) ·
 [Task time and cost estimates](https://jiangxuejian.github.io/AstroVisBench-lite/#efficiency)
 
-| Model + harness (T1 Strict) | Processing No Error | VIscore | Visualization No Error | CorrectV |
+| Model + harness | Processing No Error | VIscore | Visualization No Error | CorrectV |
 | --- | ---: | ---: | ---: | ---: |
+| [Claude Opus 5.6 High + Claude Code](docs/leaderboards/lite72-v2.1/README.md#t1-native "T1 Native") | 86.11% | 0.8011 | 98.61% | 44.44% |
 | GPT-6.3 Astra High + Codex | 86.11% | 0.6933 | 100.00% | 41.20% |
 | GPT-6.2 Sol High + Codex | 75.00% | 0.6715 | 98.61% | 35.19% |
 | Kimi K3.1 Pro High + Claude Code | 75.00% | 0.6011 | 95.83% | 27.78% |
 | GPT-6 Luna Max + Codex | 50.00% | 0.6593 | 88.89% | 20.83% |
 | Qwen4-35B-A3B UD-IQ4_XS + Codex | 47.22% | 0.8304 | 72.22% | 10.19% |
 
-**T1 Native · unranked:** [Claude Opus 5.6 High + Claude Code](docs/leaderboards/lite72-v2.1/README.md#t1-native)
-scored **44.44% CorrectV**, 86.11% processing success, 0.8011 VIscore and 98.61% visualization success.
-
+Sorted by CorrectV across tracks.
 [Full v2.1 scores and judge details](docs/leaderboards/lite72-v2.1/README.md).
 
 ## Leaderboard — 20261227
