@@ -13,7 +13,7 @@ const errorColumns = [
 ];
 let results, models, columns = scoreColumns, sortKey = "CorrectV %", descending = true;
 function modelName(m, showTimingNote = true) {
-  const harness = m.track.endsWith(" · T1") ? m.track.split(" · ")[0] : "";
+  const harness = m.track.includes(" · T1") ? m.track.split(" · ")[0] : "";
   // The older Astra record embeds its effort in the display name.
   const name = m.name.replace(/ Medium$/, "");
   const effort = m.effort || (name !== m.name ? "Medium" : "");
@@ -70,7 +70,7 @@ const table = (head, rows) => "<thead><tr>" + heading("Model") + head +
   "</tr></thead><tbody>" + rows + "</tbody>";
 
 function value(m, key) {
-  if (key === "seconds") return m.elapsed?.adjusted_seconds_per_task;
+  if (key === "seconds") return m.elapsed?.adjusted_seconds_per_task ?? m.observed?.seconds_per_task;
   if (key === "estimate") return m.timing?.all.estimated_usd_per_task;
   return m.metrics[key];
 }
@@ -79,19 +79,24 @@ function leaderboard() {
   hideInfo();
   const head = columns.map(([label], i) => heading(label, i)).join("");
   const suite = $("#suite").value;
-  const sorted = results.filter(m => !suite || m.suite === suite)
+  const visible = results.filter(m => !suite || m.suite === suite);
+  const native = visible.filter(m => m.ranked === false);
+  const sorted = visible.filter(m => m.ranked !== false)
     .sort((a,b) => {
       const x = value(a, sortKey), y = value(b, sortKey);
       if (x == null || y == null) return Number(x == null) - Number(y == null);
       return (x - y) * (descending ? -1 : 1);
     });
-  $("#count").textContent = sorted.length === 1 ? "1 result" : sorted.length + " results";
-  const rows = sorted.map((m, i) => {
+  $("#count").textContent = visible.length === 1 ? "1 result" : visible.length + " results";
+  $("#native-link").hidden = !native.length;
+  $("#native-note").hidden = !native.length;
+  const row = (m, i) => {
     const cells = columns.map(([,key]) => {
       const v = value(m, key);
       if (v == null) return '<td class="missing" aria-label="Unavailable">—</td>';
       if (key === "estimate") return '<td><a class="rate" href="#cost">$' + v.toFixed(4) + '</a></td>';
-      if (key === "seconds") return '<td><a class="rate" href="#efficiency">' + v.toFixed(1) + '</a></td>';
+      if (key === "seconds") return '<td><a class="rate" href="' +
+        (m.observed ? "#native-note" : "#efficiency") + '">' + v.toFixed(1) + '</a></td>';
       if (key === "CorrectV %") return '<td><span class="bar"><i style="width:' +
         v + '%"></i></span><strong>' + pct(v) + "</strong></td>";
       if (key === "VIscore") {
@@ -101,12 +106,14 @@ function leaderboard() {
       return "<td>" + pct(v) + "</td>";
     }).join("");
     const info = m.suite + " · " + m.track;
-    return '<tr><th scope="row"><span class="rank">' + (i+1) +
+    return '<tr><th scope="row"><span class="rank">' + (m.ranked === false ? "" : i+1) +
       '</span><a class="run' + (m.track === "Published" ? " published" : "") +
       '" href="' + sourceRoot + m.source + '" aria-description="' +
       info + '">' + modelName(m, columns === scoreColumns) + '</a></th>' + cells + '</tr>';
-  }).join("");
-  $("#scores").innerHTML = table(head, rows);
+  };
+  $("#scores").innerHTML = table(head, sorted.map(row).join("")) + (native.length ?
+    '<tbody id="native"><tr><th scope="rowgroup" colspan="' + (columns.length+1) +
+    '">T1 Native · unranked</th></tr>' + native.map(row).join("") + '</tbody>' : "");
   $("#historical-note").hidden = columns !== scoreColumns || !sorted.some(m => m.elapsed?.reconstructed);
   $("#score-note").textContent = columns === scoreColumns ?
     "Time includes generation and final execution. Cost covers generation only. Averages use 144 Lite or 864 Full tasks. A dash means unavailable." :
@@ -135,7 +142,7 @@ function domains() {
   const names = {"Cosmology and large-scale structure":"Cosmology",
     "Image processing":"Imaging", "Time-series analysis":"Time series",
     "Simulation and modeling":"Simulation"};
-  const domainModels = models.filter(m => m.domains);
+  const domainModels = results.filter(m => m.domains);
   const labels = Object.keys(domainModels[0].domains);
   const head = labels.map(d => heading(names[d] || d)).join("");
   const rows = domainModels.map(m => {
@@ -145,7 +152,8 @@ function domains() {
       return '<td style="background:' + color + ';color:' + (ratio >= .59 ? "white" : "#0b0c24") +
         '" title="' + d + ': ' + value + '/' + n + '">' + (100*ratio).toFixed(1) + "%</td>";
     }).join("");
-    return '<tr><th scope="row">' + modelName(m) + '</th>' + cells + '</tr>';
+    const native = m.ranked === false ? ' <small class="native-label">Native</small>' : "";
+    return '<tr><th scope="row">' + modelName(m) + native + '</th>' + cells + '</tr>';
   }).join("");
   $("#heat").innerHTML = table(head, rows);
   $("#domain-note").textContent = (n === 36 ? "36 judgments per cell, from 12 plots." : "12 tasks per cell.") +
